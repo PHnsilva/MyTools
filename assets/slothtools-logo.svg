@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title">
+  <title id="title">SlothTools</title>
+  <defs>
+    <linearGradient id="tile" x1="9" y1="8" x2="86" y2="90" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#b9f36b"/>
+      <stop offset="1" stop-color="#35c7ae"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="90" height="90" rx="27" fill="url(#tile)"/>
+  <path d="M19 45c0-19 12-31 29-31s29 12 29 31v8c0 18-12 29-29 29S19 71 19 53v-8Z" fill="#102336"/>
+  <circle cx="22" cy="42" r="11" fill="#102336"/>
+  <circle cx="74" cy="42" r="11" fill="#102336"/>
+  <path d="M28 42c2-6 7-10 13-10 4 0 7 2 9 5 2-3 5-5 9-5 6 0 11 4 13 10-2 9-7 15-14 15-3 0-6-2-8-5-2 3-5 5-8 5-7 0-12-6-14-15Z" fill="#f6f3e8"/>
+  <ellipse cx="40" cy="43" rx="4" ry="5" fill="#102336"/>
+  <ellipse cx="56" cy="43" rx="4" ry="5" fill="#102336"/>
+  <path d="M43 57c1.8-2 3.5-3 5-3s3.2 1 5 3c-1 4-2.7 6-5 6s-4-2-5-6Z" fill="#102336"/>
+  <path d="M48 63c-3 5-7 7-12 7M48 63c3 5 7 7 12 7" fill="none" stroke="#f6f3e8" stroke-linecap="round" stroke-width="2.5"/>
+</svg>
+
+

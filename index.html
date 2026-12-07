@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101f31">
+  <meta name="description" content="Central local para escolher uma ferramenta Sloth para o Codex.">
+  <title>SlothTools - Central de ferramentas</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17283a;
+      --muted: #718092;
+      --line: #e5ebef;
+      --paper: #ffffff;
+      --canvas: #f4f7f8;
+      --navy: #101f31;
+      --navy-soft: #1d3045;
+      --mint: #b9f36b;
+      --teal: #35c7ae;
+      --shadow: 0 16px 36px rgb(17 37 54 / 7%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); min-width: 320px; }
+    button, a { font: inherit; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #35c7ae; outline-offset: 3px; }
+
+    .topbar { background: var(--navy); color: #f7fbfd; }
+    .topbar-inner { max-width: 1120px; margin: 0 auto; padding: 20px 30px; display: flex; align-items: center; gap: 13px; }
+    .brand-mark { width: 46px; height: 46px; flex: none; filter: drop-shadow(0 5px 10px rgb(0 0 0 / 18%)); }
+    .brand-copy { display: grid; gap: 2px; }
+    .brand-name { font-size: 17px; font-weight: 760; letter-spacing: -.03em; }
+    .brand-caption { color: #a9b8c6; font-size: 12px; }
+    .family-pill { margin-left: auto; border: 1px solid rgb(255 255 255 / 16%); border-radius: 999px; color: #d8e3e9; font-size: 11px; font-weight: 700; letter-spacing: .13em; padding: 8px 12px; }
+
+    main { max-width: 1120px; margin: 0 auto; padding: 52px 30px 38px; }
+    .intro { display: flex; align-items: end; justify-content: space-between; gap: 22px; margin-bottom: 28px; }
+    .eyebrow { color: #587267; font-size: 11px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; margin: 0 0 11px; }
+    h1 { font-size: clamp(30px, 4vw, 43px); letter-spacing: -.055em; line-height: 1.04; margin: 0; max-width: 700px; }
+    .intro-copy { color: var(--muted); font-size: 15px; line-height: 1.6; margin: 12px 0 0; max-width: 590px; }
+    .count-chip { color: #4f625c; border: 1px solid #dce8df; background: #edf6ec; border-radius: 999px; padding: 10px 13px; font-size: 12px; font-weight: 750; white-space: nowrap; }
+
+    .tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    .tool-card { min-height: 206px; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 5px 18px rgb(17 37 54 / 3%); padding: 22px; display: flex; flex-direction: column; transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+    .tool-card:hover { border-color: #cbdad8; box-shadow: var(--shadow); transform: translateY(-2px); }
+    .tool-card.is-selected { border-color: #39bca8; box-shadow: 0 0 0 3px rgb(53 199 174 / 15%), var(--shadow); }
+    .card-top { display: flex; align-items: flex-start; gap: 14px; }
+    .tool-icon { width: 44px; height: 44px; flex: none; border-radius: 13px; display: grid; place-items: center; color: #315b53; background: #eaf6e7; }
+    .tool-icon svg { width: 23px; height: 23px; }
+    .card-heading { min-width: 0; flex: 1; }
+    .tool-name { margin: 2px 0 0; font-size: 17px; line-height: 1.25; letter-spacing: -.025em; overflow-wrap: anywhere; }
+    .tool-kind { display: inline-block; color: #6a7886; font-size: 10px; font-weight: 800; letter-spacing: .11em; margin-top: 6px; text-transform: uppercase; }
+    .selected-check { display: none; width: 25px; height: 25px; place-items: center; border-radius: 50%; color: #17483e; background: #d9f4d0; font-weight: 900; }
+    .is-selected .selected-check { display: grid; }
+    .tool-description { color: var(--muted); font-size: 13px; line-height: 1.55; margin: 17px 0 18px; max-width: 430px; }
+    .card-actions { display: flex; align-items: center; gap: 15px; margin-top: auto; }
+    .select-button { border: 0; border-radius: 10px; color: #f7fff4; background: var(--navy); cursor: pointer; font-size: 12px; font-weight: 750; padding: 10px 14px; transition: background .18s ease, transform .18s ease; }
+    .select-button:hover { background: #203d4e; transform: translateY(-1px); }
+    .is-selected .select-button { background: #238f7e; }
+    .repo-link { color: #677989; font-size: 12px; font-weight: 650; text-decoration: none; }
+    .repo-link:hover { color: #1c746a; text-decoration: underline; }
+
+    .selection-bar { margin-top: 22px; padding: 18px 20px; display: flex; align-items: center; gap: 16px; border: 1px solid #dce6e8; border-radius: 16px; background: #eaf1ef; }
+    .selection-icon { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 12px; color: #f1f7f4; background: #345a58; }
+    .selection-icon svg { width: 19px; height: 19px; }
+    .selection-copy { min-width: 0; flex: 1; }
+    .selection-label { color: #63756f; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 4px; }
+    .selection-name { color: #1d383b; font-size: 14px; font-weight: 780; margin: 0; overflow-wrap: anywhere; }
+    .copy-button { flex: none; display: inline-flex; align-items: center; gap: 9px; border: 0; border-radius: 11px; color: #163127; background: var(--mint); cursor: pointer; font-size: 12px; font-weight: 800; padding: 12px 16px; transition: filter .18s ease, transform .18s ease; }
+    .copy-button:hover:not(:disabled) { filter: brightness(.96); transform: translateY(-1px); }
+    .copy-button:disabled { background: #d8e0df; color: #82918f; cursor: not-allowed; }
+    .copy-button svg { width: 16px; height: 16px; }
+
+    .helper-row { margin-top: 19px; display: flex; align-items: center; gap: 8px; color: #7a8791; font-size: 11px; line-height: 1.5; }
+    .helper-row svg { flex: none; width: 15px; height: 15px; color: #72938b; }
+    footer { max-width: 1120px; margin: 0 auto; padding: 0 30px 28px; display: flex; justify-content: space-between; gap: 20px; color: #94a0a9; font-size: 11px; }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 5; max-width: min(400px, calc(100vw - 44px)); padding: 13px 16px; border: 1px solid rgb(255 255 255 / 16%); border-radius: 12px; color: #f5fbf8; background: #183a3a; box-shadow: 0 12px 32px rgb(13 30 38 / 20%); font-size: 13px; opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .18s ease, transform .18s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 680px) {
+      .topbar-inner { padding: 16px 18px; }
+      main { padding: 38px 18px 30px; }
+      footer { padding: 0 18px 23px; }
+      .intro { align-items: flex-start; flex-direction: column; }
+      .count-chip { margin-top: 1px; }
+      .tool-grid { grid-template-columns: 1fr; }
+      .tool-card { min-height: 196px; }
+      .selection-bar { align-items: flex-start; flex-wrap: wrap; }
+      .selection-copy { min-width: calc(100% - 60px); }
+      .copy-button { width: 100%; justify-content: center; }
+      footer { flex-direction: column; gap: 5px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <img class="brand-mark" src="assets/slothtools-logo.svg" alt="">
+      <div class="brand-copy">
+        <span class="brand-name">SlothTools</span>
+        <span class="brand-caption">Central de ferramentas para Codex</span>
+      </div>
+      <span class="family-pill">SLOTH � LOCAL</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Seu conjunto de ferramentas</p>
+        <h1 id="page-title">O que vamos usar nesta tarefa?</h1>
+        <p class="intro-copy">Escolha uma ferramenta da fam�lia Sloth. O SlothTools organiza a sele�ao e prepara a instru�ao para o Codex.</p>
+      </div>
+      <span class="count-chip">04 ferramentas dispon�veis</span>
+    </section>
+
+    <section class="tool-grid" id="tool-grid" aria-label="Ferramentas dispon�veis"></section>
+
+    <section class="selection-bar" aria-live="polite" aria-atomic="true">
+      <div class="selection-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.5 10.5 15 16 9.5"/><circle cx="12" cy="12" r="9"/></svg>
+      </div>
+      <div class="selection-copy">
+        <p class="selection-label" id="selection-label">Nenhuma ferramenta selecionada</p>
+        <p class="selection-name" id="selection-name">Escolha um dos quatro cartoes acima.</p>
+      </div>
+      <button class="copy-button" id="copy-button" type="button" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+        Copiar instru�ao para o Codex
+      </button>
+    </section>
+
+    <p class="helper-row">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+      Depois de copiar, cole a instru�ao no Codex. O c�digo de cada ferramenta fica no respectivo reposit�rio local.
+    </p>
+  </main>
+
+  <footer>
+    <span>SlothTools � Um lugar para escolher, quatro ferramentas para construir.</span>
+    <span>Uso local � sem conta, API ou servi�o externo</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const tools = [
+      {
+        id: "prototypa",
+        name: "SLOTHPrototypa",
+        kind: "Wireframes",
+        description: "Transforma requisitos e fluxos em wireframes claros e revis�veis.",
+        repo: "https://github.com/PHnsilva/SLOTHPrototypa",
+        folder: "SLOTHPrototypa",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 8h18M7 6h.01M10 6h.01M7 12h4v4H7zM14 12h4M14 16h4"/></svg>'
+      },
+      {
+        id: "scriptuforge",
+        name: "SLOTH-ScriptuForge",
+        kind: "Documenta�ao",
+        description: "Estrutura, revisa e mant�m documenta�ao de projetos em diferentes formatos.",
+        repo: "https://github.com/PHnsilva/SLOTH-ScriptuForge",
+        folder: "SLOTH-ScriptuForge",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 20V5a1.5 1.5 0 0 1 2-1.5Z"/><path d="M14 4v4h4M8 12h8M8 16h8"/></svg>'
+      },
+      {
+        id: "draftus",
+        name: "SLOTHDraftus",
+        kind: "GitHub Projects",
+        description: "Organiza GitHub Projects entre reposit�rios e organiza�oes.",
+        repo: "https://github.com/PHnsilva/SLOTHDraftus",
+        folder: "SLOTHDraftus",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="7" height="7" rx="1.5"/><rect x="13.5" y="4" width="7" height="7" rx="1.5"/><rect x="3.5" y="14" width="7" height="7" rx="1.5"/><path d="M15 17.5h5M17.5 15v5"/></svg>'
+      },
+      {
+        id: "nodiagramn",
+        name: "SLOTHNodiagramn",
+        kind: "Diagramas C4",
+        description: "Gera diagramas C4 de implanta�ao a partir de descri�oes JSON.",
+        repo: "https://github.com/PHnsilva/SLOTHNodiagramn",
+        folder: "SLOTHNodiagramn",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-2h12v2M18 14v-2"/></svg>'
+      }
+    ];
+
+    const storageKey = "slothtools.selectedTool";
+    const grid = document.getElementById("tool-grid");
+    const copyButton = document.getElementById("copy-button");
+    const selectionLabel = document.getElementById("selection-label");
+    const selectionName = document.getElementById("selection-name");
+    const toast = document.getElementById("toast");
+    let selectedId = null;
+    let toastTimer = null;
+
+    try { selectedId = localStorage.getItem(storageKey); } catch (_) { /* Sele�ao continua funcionando nesta aba. */ }
+
+    function render() {
+      grid.innerHTML = tools.map((tool) => {
+        const selected = tool.id === selectedId;
+        return `
+          <article class="tool-card${selected ? " is-selected" : ""}" data-card="${tool.id}">
+            <div class="card-top">
+              <div class="tool-icon">${tool.icon}</div>
+              <div class="card-heading">
+                <h2 class="tool-name">${tool.name}</h2>
+                <span class="tool-kind">${tool.kind}</span>
+              </div>
+              <span class="selected-check" aria-label="Selecionada">�</span>
+            </div>
+            <p class="tool-description">${tool.description}</p>
+            <div class="card-actions">
+              <button class="select-button" type="button" data-select="${tool.id}" aria-pressed="${selected}">${selected ? "Selecionada" : "Selecionar"}</button>
+              <a class="repo-link" href="${tool.repo}" target="_blank" rel="noopener noreferrer">Abrir reposit�rio ?</a>
+            </div>
+          </article>`;
+      }).join("");
+
+      const selected = tools.find((tool) => tool.id === selectedId);
+      copyButton.disabled = !selected;
+      if (selected) {
+        selectionLabel.textContent = "Ferramenta selecionada";
+        selectionName.textContent = selected.name;
+      } else {
+        selectionLabel.textContent = "Nenhuma ferramenta selecionada";
+        selectionName.textContent = "Escolha um dos quatro cartoes acima.";
+      }
+    }
+
+    function notify(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+
+    function selectTool(id) {
+      selectedId = id;
+      try { localStorage.setItem(storageKey, id); } catch (_) { /* A sele�ao ainda fica ativa at� fechar a aba. */ }
+      render();
+      notify(`${tools.find((tool) => tool.id === id).name} selecionada.`);
+    }
+
+    async function copySelection() {
+      const tool = tools.find((item) => item.id === selectedId);
+      if (!tool) return;
+      const instruction = `Use ${tool.name} nesta tarefa. Ferramenta local: .\\tools\\${tool.folder}. Leia o README.md e quaisquer instru�oes do reposit�rio, e siga o fluxo de uso da ferramenta. Se a pasta ainda nao existir, pe�a para instalar pelo SlothTools.`;
+
+      try {
+        await navigator.clipboard.writeText(instruction);
+      } catch (_) {
+        const field = document.createElement("textarea");
+        field.value = instruction;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand("copy");
+        field.remove();
+        if (!copied) {
+          notify("Nao consegui copiar. Tente abrir no navegador ou selecione a ferramenta novamente.");
+          return;
+        }
+      }
+      notify("Instru�ao copiada. Cole no Codex para continuar.");
+    }
+
+    grid.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-select]");
+      if (button) selectTool(button.dataset.select);
+    });
+    copyButton.addEventListener("click", copySelection);
+    render();
+  </script>
+</body>
+</html>
+
+
