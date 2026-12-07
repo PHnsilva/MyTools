@@ -25,6 +25,8 @@ O instalador clona ou atualiza os quatro reposit�rios em `tools/`. Ele prepara
 
 Os reposit�rios SLOTHPrototypa, SLOTH-ScriptuForge e SLOTHDraftus sao privados. Se o Git pedir autentica�ao ou negar acesso, entre no GitHub com uma conta que tenha acesso a eles e rode o instalador novamente.
 
+O instalador baixa o conte�do publicado na branch principal de cada reposit�rio. Arquivos que existam apenas em uma instala�ao local nao sao copiados automaticamente; publique-os no reposit�rio correspondente antes de instalar em outra m�quina.
+
 ## Abrir e escolher uma ferramenta
 
 Abra `index.html` no navegador ou execute:
