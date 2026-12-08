@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101f31">
-  <meta name="description" content="Central local para escolher uma ferramenta Sloth para o Codex.">
-  <title>SlothTools - Central de ferramentas</title>
+  <meta name="description" content="Central local para escolher uma ferramenta MyTools para o Codex.">
+  <title>MyTools - Central de ferramentas</title>
   <style>
     :root {
       color-scheme: light;
@@ -52,6 +52,9 @@
     .card-heading { min-width: 0; flex: 1; }
     .tool-name { margin: 2px 0 0; font-size: 17px; line-height: 1.25; letter-spacing: -.025em; overflow-wrap: anywhere; }
     .tool-kind { display: inline-block; color: #6a7886; font-size: 10px; font-weight: 800; letter-spacing: .11em; margin-top: 6px; text-transform: uppercase; }
+    .tool-status { display: block; width: fit-content; margin-top: 7px; font-size: 10px; font-weight: 700; line-height: 1.4; }
+    .tool-status.is-published { color: #19745f; }
+    .tool-status.is-pending { color: #9a5b0f; }
     .selected-check { display: none; width: 25px; height: 25px; place-items: center; border-radius: 50%; color: #17483e; background: #d9f4d0; font-weight: 900; }
     .is-selected .selected-check { display: grid; }
     .tool-description { color: var(--muted); font-size: 13px; line-height: 1.55; margin: 17px 0 18px; max-width: 430px; }
@@ -101,12 +104,12 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <img class="brand-mark" src="assets/slothtools-logo.svg" alt="">
+      <img class="brand-mark" src="assets/mytools-logo.svg" alt="">
       <div class="brand-copy">
-        <span class="brand-name">SlothTools</span>
-        <span class="brand-caption">Central de ferramentas para Codex</span>
+        <span class="brand-name">MyTools</span>
+        <span class="brand-caption">Central local de ferramentas para Codex</span>
       </div>
-      <span class="family-pill">SLOTH � LOCAL</span>
+      <span class="family-pill">MYTOOLS · LOCAL</span>
     </div>
   </header>
 
@@ -115,12 +118,12 @@
       <div>
         <p class="eyebrow">Seu conjunto de ferramentas</p>
         <h1 id="page-title">O que vamos usar nesta tarefa?</h1>
-        <p class="intro-copy">Escolha uma ferramenta da fam�lia Sloth. O SlothTools organiza a sele�ao e prepara a instru�ao para o Codex.</p>
+        <p class="intro-copy">Escolha uma ferramenta para esta tarefa. MyTools prepara uma instrução curta para o Codex usar somente a ferramenta selecionada.</p>
       </div>
-      <span class="count-chip">04 ferramentas dispon�veis</span>
+      <span class="count-chip">4 ferramentas disponíveis</span>
     </section>
 
-    <section class="tool-grid" id="tool-grid" aria-label="Ferramentas dispon�veis"></section>
+    <section class="tool-grid" id="tool-grid" aria-label="Ferramentas disponíveis"></section>
 
     <section class="selection-bar" aria-live="polite" aria-atomic="true">
       <div class="selection-icon" aria-hidden="true">
@@ -128,23 +131,24 @@
       </div>
       <div class="selection-copy">
         <p class="selection-label" id="selection-label">Nenhuma ferramenta selecionada</p>
-        <p class="selection-name" id="selection-name">Escolha um dos quatro cartoes acima.</p>
+        <p class="selection-name" id="selection-name">Escolha um dos quatro cartões acima.</p>
       </div>
       <button class="copy-button" id="copy-button" type="button" disabled>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
-        Copiar instru�ao para o Codex
+        Copiar instrução para o Codex
       </button>
     </section>
 
     <p class="helper-row">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-      Depois de copiar, cole a instru�ao no Codex. O c�digo de cada ferramenta fica no respectivo reposit�rio local.
+      Depois de copiar, cole a instrução no Codex. O código de cada ferramenta fica no respectivo repositório local.
     </p>
   </main>
 
   <footer>
-    <span>SlothTools � Um lugar para escolher, quatro ferramentas para construir.</span>
-    <span>Uso local � sem conta, API ou servi�o externo</span>
+    <span>MyTools · Um lugar para escolher entre quatro ferramentas.</span>
+    <span>Uso local · sem conta, API ou serviço externo</span>
+    <span>Branches padrão conferidas em 08/12/2026</span>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -153,43 +157,51 @@
     const tools = [
       {
         id: "prototypa",
-        name: "SLOTHPrototypa",
+        name: "Prototypa",
         kind: "Wireframes",
-        description: "Transforma requisitos e fluxos em wireframes claros e revis�veis.",
-        repo: "https://github.com/PHnsilva/SLOTHPrototypa",
-        folder: "SLOTHPrototypa",
+        availability: "Main contém apenas README",
+        publishedOnDefaultBranch: false,
+        description: "Transforma requisitos e fluxos em wireframes claros e revisáveis.",
+        repo: "https://github.com/PHnsilva/Prototypa",
+        folder: "Prototypa",
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 8h18M7 6h.01M10 6h.01M7 12h4v4H7zM14 12h4M14 16h4"/></svg>'
       },
       {
-        id: "scriptuforge",
-        name: "SLOTH-ScriptuForge",
-        kind: "Documenta�ao",
-        description: "Estrutura, revisa e mant�m documenta�ao de projetos em diferentes formatos.",
-        repo: "https://github.com/PHnsilva/SLOTH-ScriptuForge",
-        folder: "SLOTH-ScriptuForge",
+        id: "dodocx",
+        name: "Dodocx",
+        kind: "Documentação",
+        availability: "Main contém apenas README",
+        publishedOnDefaultBranch: false,
+        description: "Estrutura, revisa e mantém documentação de projetos em diferentes formatos.",
+        repo: "https://github.com/PHnsilva/Dodocx",
+        folder: "Dodocx",
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 20V5a1.5 1.5 0 0 1 2-1.5Z"/><path d="M14 4v4h4M8 12h8M8 16h8"/></svg>'
       },
       {
         id: "draftus",
-        name: "SLOTHDraftus",
+        name: "Draftus",
         kind: "GitHub Projects",
-        description: "Organiza GitHub Projects entre reposit�rios e organiza�oes.",
-        repo: "https://github.com/PHnsilva/SLOTHDraftus",
-        folder: "SLOTHDraftus",
+        availability: "Main contém apenas README",
+        publishedOnDefaultBranch: false,
+        description: "Organiza GitHub Projects entre repositórios e organizações.",
+        repo: "https://github.com/PHnsilva/Draftus",
+        folder: "Draftus",
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="7" height="7" rx="1.5"/><rect x="13.5" y="4" width="7" height="7" rx="1.5"/><rect x="3.5" y="14" width="7" height="7" rx="1.5"/><path d="M15 17.5h5M17.5 15v5"/></svg>'
       },
       {
         id: "nodiagramn",
-        name: "SLOTHNodiagramn",
-        kind: "Diagramas C4",
-        description: "Gera diagramas C4 de implanta�ao a partir de descri�oes JSON.",
-        repo: "https://github.com/PHnsilva/SLOTHNodiagramn",
-        folder: "SLOTHNodiagramn",
+        name: "Nodiagramn",
+        kind: "Diagramas C4 e UML",
+        availability: "Implementação disponível em main",
+        publishedOnDefaultBranch: true,
+        description: "Gera diagramas a partir de descrições JSON.",
+        repo: "https://github.com/PHnsilva/Nodiagramn",
+        folder: "Nodiagramn",
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-2h12v2M18 14v-2"/></svg>'
       }
     ];
 
-    const storageKey = "slothtools.selectedTool";
+    const storageKey = "mytools.selectedTool";
     const grid = document.getElementById("tool-grid");
     const copyButton = document.getElementById("copy-button");
     const selectionLabel = document.getElementById("selection-label");
@@ -198,7 +210,8 @@
     let selectedId = null;
     let toastTimer = null;
 
-    try { selectedId = localStorage.getItem(storageKey); } catch (_) { /* Sele�ao continua funcionando nesta aba. */ }
+    try { selectedId = localStorage.getItem(storageKey); } catch (_) { /* A seleção continua funcionando nesta aba. */ }
+    if (!tools.some((tool) => tool.id === selectedId)) selectedId = null;
 
     function render() {
       grid.innerHTML = tools.map((tool) => {
@@ -210,13 +223,14 @@
               <div class="card-heading">
                 <h2 class="tool-name">${tool.name}</h2>
                 <span class="tool-kind">${tool.kind}</span>
+                <span class="tool-status ${tool.publishedOnDefaultBranch ? "is-published" : "is-pending"}">${tool.availability}</span>
               </div>
-              <span class="selected-check" aria-label="Selecionada">�</span>
+              <span class="selected-check" aria-label="Selecionada">&#10003;</span>
             </div>
             <p class="tool-description">${tool.description}</p>
             <div class="card-actions">
               <button class="select-button" type="button" data-select="${tool.id}" aria-pressed="${selected}">${selected ? "Selecionada" : "Selecionar"}</button>
-              <a class="repo-link" href="${tool.repo}" target="_blank" rel="noopener noreferrer">Abrir reposit�rio ?</a>
+              <a class="repo-link" href="${tool.repo}" target="_blank" rel="noopener noreferrer">Abrir repositório ↗</a>
             </div>
           </article>`;
       }).join("");
@@ -228,7 +242,7 @@
         selectionName.textContent = selected.name;
       } else {
         selectionLabel.textContent = "Nenhuma ferramenta selecionada";
-        selectionName.textContent = "Escolha um dos quatro cartoes acima.";
+        selectionName.textContent = "Escolha um dos quatro cartões acima.";
       }
     }
 
@@ -239,9 +253,20 @@
       toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
     }
 
+    function localInstallRoot() {
+      if (window.location.protocol !== "file:") return null;
+      const directoryUrl = new URL(".", window.location.href);
+      let root = decodeURIComponent(directoryUrl.pathname)
+        .replace(/^\/([A-Za-z]:\/)/, "$1")
+        .replaceAll("/", "\\")
+        .replace(/\\+$/, "");
+      if (directoryUrl.host) root = `\\\\${directoryUrl.host}${root}`;
+      return root;
+    }
+
     function selectTool(id) {
       selectedId = id;
-      try { localStorage.setItem(storageKey, id); } catch (_) { /* A sele�ao ainda fica ativa at� fechar a aba. */ }
+      try { localStorage.setItem(storageKey, id); } catch (_) { /* A seleção ainda fica ativa até fechar a aba. */ }
       render();
       notify(`${tools.find((tool) => tool.id === id).name} selecionada.`);
     }
@@ -249,7 +274,15 @@
     async function copySelection() {
       const tool = tools.find((item) => item.id === selectedId);
       if (!tool) return;
-      const instruction = `Use ${tool.name} nesta tarefa. Ferramenta local: .\\tools\\${tool.folder}. Leia o README.md e quaisquer instru�oes do reposit�rio, e siga o fluxo de uso da ferramenta. Se a pasta ainda nao existir, pe�a para instalar pelo SlothTools.`;
+      const root = localInstallRoot();
+      if (!root) {
+        notify("Abra a instalação local do MyTools para copiar o caminho da ferramenta.");
+        return;
+      }
+      const toolPath = `${root}\\tools\\${tool.folder}`;
+      const installPath = `${root}\\install.ps1`;
+      const availabilityNote = tool.publishedOnDefaultBranch ? "" : " Se a implementação não estiver presente, informe isso sem presumir que a ferramenta está pronta.";
+      const instruction = `Use ${tool.name} nesta tarefa. Repositório local: "${toolPath}". Leia README.md e só os arquivos necessários; não carregue outras ferramentas. Se a pasta não existir, solicite a execução de "${installPath}".${availabilityNote}`;
 
       try {
         await navigator.clipboard.writeText(instruction);
@@ -264,11 +297,11 @@
         const copied = document.execCommand("copy");
         field.remove();
         if (!copied) {
-          notify("Nao consegui copiar. Tente abrir no navegador ou selecione a ferramenta novamente.");
+          notify("Não consegui copiar. Abra no navegador ou selecione a ferramenta novamente.");
           return;
         }
       }
-      notify("Instru�ao copiada. Cole no Codex para continuar.");
+      notify("Instrução copiada. Cole no Codex para continuar.");
     }
 
     grid.addEventListener("click", (event) => {
