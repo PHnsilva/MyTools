@@ -4,6 +4,8 @@ Central local para escolher uma das ferramentas e orientar o Codex para o reposi
 
 O MyTools mantém os quatro repositórios independentes. A interface copia uma instrução curta que aponta somente para a ferramenta selecionada; cada ferramenta conserva seu código, dependências, documentação e testes no próprio repositório.
 
+Antes de instalar, consulte o [catálogo de ferramentas](docs/catalogo-ferramentas.md), com finalidades, capacidades confirmadas, exemplos de uso, pré-requisitos e limitações.
+
 ## Ferramentas
 
 | Ferramenta | Uso | Repositório |
@@ -15,7 +17,7 @@ O MyTools mantém os quatro repositórios independentes. A interface copia uma i
 
 ## Instalar localmente
 
-No Windows, instale o Git e tenha acesso aos repositórios privados. Para preparar as quatro ferramentas, execute na pasta do MyTools:
+No Windows, instale o Git e tenha acesso de leitura aos repositórios. Para preparar as quatro ferramentas, execute na pasta do MyTools:
 
 ```powershell
 .\install.ps1
@@ -25,7 +27,7 @@ O instalador clona os repositórios em tools/ usando a branch padrão e atualiza
 
 Quando encontra o pacote do Nodiagramn, o instalador prepara suas dependências com npm ci --ignore-scripts. Isso requer Node.js 24 LTS ou superior. Os outros repositórios não recebem comandos de instalação presumidos.
 
-Prototypa, Dodocx e Draftus são privados. Se o Git negar acesso, autentique-se com uma conta que tenha acesso aos repositórios e execute o instalador novamente. O conteúdo instalado vem das branches publicadas no GitHub; arquivos locais ou branches não publicados não são copiados automaticamente.
+Se algum repositório estiver privado, o Git precisa estar autenticado com uma conta que tenha acesso de leitura. O conteúdo instalado vem da branch padrão publicada no GitHub; arquivos locais ou mudanças que existam apenas em branches e PRs não integrados não são copiados automaticamente.
 
 ## Escolher e usar uma ferramenta
 
@@ -37,7 +39,7 @@ Abra `index.html` no navegador ou execute:
 
 Selecione uma ferramenta e use **Copiar instrução para o Codex**. Cole o texto no Codex. A instrução contém o caminho absoluto da ferramenta escolhida, para funcionar mesmo quando o Codex estiver em outro diretório, e orienta o agente a consultar apenas os arquivos necessários daquele repositório.
 
-O catálogo indica se a implementação está publicada na branch padrão. Na verificação de 2026-12-08, Nodiagramn tinha implementação em `main`; Prototypa, Dodocx e Draftus tinham apenas README em `main`. O MyTools não trata conteúdo de branches ou PRs não mesclados como versão instalada.
+O catálogo detalhado informa se cada capacidade está na branch padrão. Na verificação de 2026-12-12, Prototypa, Dodocx e Draftus ainda tinham somente README em `main`; a implementação do Draftus estava em PR aberto, enquanto Nodiagramn já tinha CLI em `main`. O instalador não trata código de branches ou PRs não integrados como versão instalada.
 
 O seletor não executa as ferramentas. O Codex lê o repositório local selecionado e segue as instruções da própria ferramenta. A interface é estática e funciona sem servidor; depois da instalação inicial, não precisa de conexão para escolher uma ferramenta. Instalar e atualizar os repositórios exige conexão com o GitHub.
 
