@@ -2,6 +2,8 @@
 
 Central local para escolher uma das ferramentas e orientar o Codex para o repositório correspondente. A marca visual usa o mascote Sloth.
 
+> **Licença:** [Licença Proprietária de Consulta (LPC) 1.0](LICENSE). A licença permite somente a consulta visual; qualquer outro uso requer autorização prévia por escrito, sujeito aos termos da plataforma e a permissões anteriores.
+
 O MyTools mantém os quatro repositórios independentes. A interface copia uma instrução curta que aponta somente para a ferramenta selecionada; cada ferramenta conserva seu código, dependências, documentação e testes no próprio repositório.
 
 ## Ferramentas
