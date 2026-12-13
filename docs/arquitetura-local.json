@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "title": "MyTools · implantação local das ferramentas",
+  "environment": "Windows local",
+  "direction": "horizontal",
+  "summary": "MyTools instala quatro repositórios independentes; a interface copia ao Codex somente o caminho selecionado.",
+  "nodes": [
+    {
+      "id": "computer",
+      "name": "Computador do usuário",
+      "technology": "Windows"
+    },
+    {
+      "id": "toolfolders",
+      "parent": "computer",
+      "name": "tools/ · clones separados",
+      "technology": "Diretórios Git locais"
+    }
+  ],
+  "people": [
+    {
+      "id": "user",
+      "name": "Usuário",
+      "responsibility": "Escolhe uma ferramenta, copia e cola sua instrução.",
+      "role": "user"
+    }
+  ],
+  "instances": [
+    {
+      "id": "selector",
+      "parent": "computer",
+      "kind": "container",
+      "role": "web",
+      "name": "MyTools · interface estática",
+      "responsibility": "Mostra as ferramentas e copia a instrução selecionada.",
+      "technology": "HTML e JavaScript"
+    },
+    {
+      "id": "installer",
+      "parent": "computer",
+      "kind": "container",
+      "name": "Instalador MyTools",
+      "responsibility": "Clona e atualiza com segurança cada ferramenta em pasta separada.",
+      "technology": "PowerShell e Git"
+    },
+    {
+      "id": "clipboard",
+      "parent": "computer",
+      "kind": "container",
+      "name": "Área de transferência",
+      "responsibility": "Recebe a instrução e o caminho selecionado.",
+      "technology": "Windows"
+    },
+    {
+      "id": "prototypa",
+      "parent": "toolfolders",
+      "kind": "system",
+      "name": "Prototypa",
+      "responsibility": "README em main; implementação ainda não publicada.",
+      "technology": "Clone Git separado",
+      "status": "proposto"
+    },
+    {
+      "id": "dodocx",
+      "parent": "toolfolders",
+      "kind": "system",
+      "name": "Dodocx",
+      "responsibility": "README em main; implementação ainda não publicada.",
+      "technology": "Clone Git separado",
+      "status": "proposto"
+    },
+    {
+      "id": "draftus",
+      "parent": "toolfolders",
+      "kind": "system",
+      "name": "Draftus",
+      "responsibility": "CLI/MCP em desenvolvimento no PR #4, fora de main.",
+      "technology": "Clone Git separado",
+      "status": "pendente"
+    },
+    {
+      "id": "nodiagramn",
+      "parent": "toolfolders",
+      "kind": "system",
+      "name": "Nodiagramn",
+      "responsibility": "CLI em main para C4, UML e edição de diagramas.",
+      "technology": "Node.js 24+ · v0.2.0",
+      "status": "publicado"
+    }
+  ],
+  "externals": [
+    {
+      "id": "github",
+      "name": "GitHub público",
+      "responsibility": "Hospeda as branches padrão dos quatro repositórios independentes."
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "responsibility": "Consulta somente o caminho local selecionado e copiado pelo usuário."
+    }
+  ],
+  "relationships": [
+    {
+      "from": "user",
+      "to": "selector",
+      "label": "Seleciona uma ferramenta"
+    },
+    {
+      "from": "selector",
+      "to": "clipboard",
+      "label": "Copia a seleção e o caminho"
+    },
+    {
+      "from": "user",
+      "to": "codex",
+      "label": "Cola a instrução"
+    },
+    {
+      "from": "installer",
+      "to": "github",
+      "label": "Clona ou atualiza branches padrão"
+    },
+    {
+      "from": "installer",
+      "to": "github",
+      "label": "Obtém branches padrão públicas"
+    },
+    {
+      "from": "installer",
+      "to": "nodiagramn",
+      "label": "npm ci --ignore-scripts se package.json existir"
+    }
+  ]
+}

@@ -1,46 +1,36 @@
-# SlothTools
+# MyTools
 
-Central local para escolher qual ferramenta da fam�lia Sloth usar com o Codex.
+Central local para instalar e escolher uma ferramenta para o Codex. A marca usa o mascote Sloth.
 
-O SlothTools re�ne quatro reposit�rios independentes em uma interface �nica. O seletor deixa expl�cita a ferramenta escolhida e copia uma instru�ao curta para voc� colar no Codex. O c�digo e as instru�oes de cada ferramenta continuam no pr�prio reposit�rio.
+> **Licença:** [Licença Proprietária de Consulta (LPC) 1.0](LICENSE). Quer usar, adaptar ou integrar esta ferramenta? Envie uma breve descrição para [PHnsilva1@gmail.com](mailto:PHnsilva1@gmail.com) e aguarde autorização expressa por escrito antes de começar. Consulte o arquivo [LICENSE](LICENSE) para os termos completos.
 
-## Ferramentas
+MyTools mantém separados os repositórios Prototypa, Dodocx, Draftus e Nodiagramn. A interface copia uma instrução curta com o caminho da ferramenta selecionada; o Codex recebe somente essa seleção. Cada projeto mantém seu próprio código, documentação, dependências e testes.
 
-| Ferramenta | Para que serve | Reposit�rio |
-| --- | --- | --- |
-| **SLOTHPrototypa** | Transformar requisitos e fluxos em wireframes. | [PHnsilva/SLOTHPrototypa](https://github.com/PHnsilva/SLOTHPrototypa) |
-| **SLOTH-ScriptuForge** | Estruturar e manter documenta�ao de projetos. | [PHnsilva/SLOTH-ScriptuForge](https://github.com/PHnsilva/SLOTH-ScriptuForge) |
-| **SLOTHDraftus** | Organizar GitHub Projects entre reposit�rios e organiza�oes. | [PHnsilva/SLOTHDraftus](https://github.com/PHnsilva/SLOTHDraftus) |
-| **SLOTHNodiagramn** | Gerar diagramas C4 de implanta�ao a partir de JSON. | [PHnsilva/SLOTHNodiagramn](https://github.com/PHnsilva/SLOTHNodiagramn) |
+Os quatro repositórios de ferramentas estão públicos. Consulte o [catálogo antes de escolher](docs/catalogo-ferramentas.md): ele explica a finalidade, os recursos que estão em `main`, os modos de uso documentados, os pré-requisitos e o que ainda está pendente. Clonar um repositório não significa que ele já tenha uma implementação pronta.
 
-## Instalar as quatro ferramentas
+## Instalação e uso local
 
-No Windows, instale o Git e tenha acesso aos reposit�rios privados da fam�lia. Depois, na pasta do SlothTools, execute:
+Para pessoas com autorização de uso, o MyTools roda no Windows com PowerShell e Git. Node.js 24 ou superior e npm são necessários para preparar as dependências do Nodiagramn.
+
+Na pasta do MyTools, instale ou atualize as ferramentas e abra o seletor:
 
 ```powershell
-./install.ps1
+.\install.ps1
+.\Open-MyTools.ps1
 ```
 
-O instalador clona ou atualiza os quatro reposit�rios em `tools/`. Ele prepara as depend�ncias do SLOTHNodiagramn com `npm ci --ignore-scripts`; essa ferramenta requer Node.js 24 LTS ou superior. Os demais reposit�rios nao recebem comandos de instala�ao presumidos.
+O instalador baixa a branch padrão de cada repositório público em uma pasta separada dentro de `tools/`. Em clones existentes, confere o remoto, exige alterações locais salvas e a branch padrão selecionada e atualiza somente com fast-forward. Se encontrar mudanças locais, outra branch ou `detached HEAD`, preserva o clone e informa a pendência.
 
-Os reposit�rios SLOTHPrototypa, SLOTH-ScriptuForge e SLOTHDraftus sao privados. Se o Git pedir autentica�ao ou negar acesso, entre no GitHub com uma conta que tenha acesso a eles e rode o instalador novamente.
+Para Nodiagramn, quando `package.json` estiver disponível e Node.js 24 ou superior estiver instalado, o script prepara as dependências fixadas com `npm ci --ignore-scripts`. Prototypa, Dodocx e Draftus não recebem comandos de instalação que seus repositórios ainda não publicaram.
 
-O instalador baixa o conte�do publicado na branch principal de cada reposit�rio. Arquivos que existam apenas em uma instala�ao local nao sao copiados automaticamente; publique-os no reposit�rio correspondente antes de instalar em outra m�quina.
+Na interface, selecione uma ferramenta e clique em **Copiar instrução para o Codex**. Cole o texto no Codex. O seletor é uma página estática: não executa as ferramentas nem chama APIs ou serviços externos. Depois de clonar os repositórios, a seleção local funciona sem conexão.
 
-## Abrir e escolher uma ferramenta
+## Estado das ferramentas
 
-Abra `index.html` no navegador ou execute:
+Conferido em 13/12/2026: Prototypa e Dodocx ainda têm apenas README em `main`; Draftus tem a implementação CLI/MCP em desenvolvimento no PR #4; Nodiagramn publica a CLI 0.2.0 em `main`, incluindo diagramas C4, UML, catálogo offline e edição incremental. Nodiagramn ainda não tem release publicada. O catálogo detalha cada recurso e separa o que está publicado do que permanece em PR.
 
-```powershell
-./Open-SlothTools.ps1
-```
+Consulte também o [escopo, requisitos e estado do sistema](docs/escopo.md) e o [diagrama de implantação local](docs/arquitetura-local.png).
 
-Selecione uma ferramenta e use **Copiar instru�ao para o Codex**. Cole a instru�ao no chat do Codex para direcionar a tarefa ao reposit�rio local correspondente. A interface funciona sem servidor, depend�ncias web ou conexao com a internet.
+## Custos e economia de tokens
 
-> O seletor nao executa as ferramentas sozinho. O Codex usa os arquivos e as instru�oes de cada reposit�rio instalado em `tools/`.
-
-## Atualizar
-
-Execute `./install.ps1` novamente. O instalador faz `git pull --ff-only` nos clones existentes e recusa substituir uma pasta que nao seja um clone Git.
-
-
+O MyTools não hospeda serviços, executa modelos nem chama APIs pagas. A instalação usa GitHub e npm; o instalador desativa scripts de instalação das dependências. O sistema apenas encaminha a instrução da ferramenta selecionada. Cada projeto é responsável por seus próprios testes e medições; MyTools não garante um percentual de economia de tokens.
