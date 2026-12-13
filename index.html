@@ -40,6 +40,7 @@
     .eyebrow { color: #587267; font-size: 11px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; margin: 0 0 11px; }
     h1 { font-size: clamp(30px, 4vw, 43px); letter-spacing: -.055em; line-height: 1.04; margin: 0; max-width: 700px; }
     .intro-copy { color: var(--muted); font-size: 15px; line-height: 1.6; margin: 12px 0 0; max-width: 590px; }
+    .catalog-link { color: #1c746a; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
     .count-chip { color: #4f625c; border: 1px solid #dce8df; background: #edf6ec; border-radius: 999px; padding: 10px 13px; font-size: 12px; font-weight: 750; white-space: nowrap; }
 
     .tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
@@ -118,12 +119,12 @@
       <div>
         <p class="eyebrow">Seu conjunto de ferramentas</p>
         <h1 id="page-title">O que vamos usar nesta tarefa?</h1>
-        <p class="intro-copy">Escolha uma ferramenta para esta tarefa. MyTools prepara uma instrução curta para o Codex usar somente a ferramenta selecionada.</p>
+        <p class="intro-copy">Escolha uma ferramenta para esta tarefa. MyTools prepara uma instrução curta para o Codex usar somente a ferramenta selecionada. <a class="catalog-link" href="docs/catalogo-ferramentas.md">Consulte o catálogo para comparar recursos e limitações.</a></p>
       </div>
-      <span class="count-chip">4 ferramentas disponíveis</span>
+      <span class="count-chip">4 repositórios independentes</span>
     </section>
 
-    <section class="tool-grid" id="tool-grid" aria-label="Ferramentas disponíveis"></section>
+    <section class="tool-grid" id="tool-grid" aria-label="Quatro repositórios de ferramentas"></section>
 
     <section class="selection-bar" aria-live="polite" aria-atomic="true">
       <div class="selection-icon" aria-hidden="true">
@@ -146,9 +147,9 @@
   </main>
 
   <footer>
-    <span>MyTools · Um lugar para escolher entre quatro ferramentas.</span>
+    <span>MyTools · Escolha entre quatro ferramentas independentes.</span>
     <span>Uso local · sem conta, API ou serviço externo</span>
-    <span>Branches padrão conferidas em 08/12/2026</span>
+    <span>Branches padrão conferidas em 13/12/2026</span>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -159,7 +160,7 @@
         id: "prototypa",
         name: "Prototypa",
         kind: "Wireframes",
-        availability: "Main contém apenas README",
+        availability: "README em main; implementação não publicada",
         publishedOnDefaultBranch: false,
         description: "Transforma requisitos e fluxos em wireframes claros e revisáveis.",
         repo: "https://github.com/PHnsilva/Prototypa",
@@ -170,7 +171,7 @@
         id: "dodocx",
         name: "Dodocx",
         kind: "Documentação",
-        availability: "Main contém apenas README",
+        availability: "README em main; implementação não publicada",
         publishedOnDefaultBranch: false,
         description: "Estrutura, revisa e mantém documentação de projetos em diferentes formatos.",
         repo: "https://github.com/PHnsilva/Dodocx",
@@ -181,7 +182,7 @@
         id: "draftus",
         name: "Draftus",
         kind: "GitHub Projects",
-        availability: "Main contém apenas README",
+        availability: "README em main; implementação em PR #4",
         publishedOnDefaultBranch: false,
         description: "Organiza GitHub Projects entre repositórios e organizações.",
         repo: "https://github.com/PHnsilva/Draftus",
@@ -194,7 +195,7 @@
         kind: "Diagramas C4 e UML",
         availability: "Implementação disponível em main",
         publishedOnDefaultBranch: true,
-        description: "Gera diagramas a partir de descrições JSON.",
+        description: "Gera C4 e UML em PNG e edita diagramas com catálogo offline de tecnologias.",
         repo: "https://github.com/PHnsilva/Nodiagramn",
         folder: "Nodiagramn",
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-2h12v2M18 14v-2"/></svg>'
