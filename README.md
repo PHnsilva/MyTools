@@ -1,56 +1,36 @@
 # MyTools
 
-Central local para escolher uma das ferramentas e orientar o Codex para o repositório correspondente. A marca visual usa o mascote Sloth.
+Central local para instalar e escolher uma ferramenta para o Codex. A marca usa o mascote Sloth.
 
-> **Licença:** [Licença Proprietária de Consulta (LPC) 1.0](LICENSE). Quer usar, adaptar ou integrar esta ferramenta? Envie uma breve descrição para [PHnsilva1@gmail.com](mailto:PHnsilva1@gmail.com) e aguarde autorização expressa por escrito antes de começar. Consulte [LICENSE](LICENSE) para os termos completos.
+> **Licença:** [Licença Proprietária de Consulta (LPC) 1.0](LICENSE). Quer usar, adaptar ou integrar esta ferramenta? Envie uma breve descrição para [PHnsilva1@gmail.com](mailto:PHnsilva1@gmail.com) e aguarde autorização expressa por escrito antes de começar. Consulte o arquivo [LICENSE](LICENSE) para os termos completos.
 
-O MyTools mantém os quatro repositórios independentes. A interface copia uma instrução curta que aponta somente para a ferramenta selecionada; cada ferramenta conserva seu código, dependências, documentação e testes no próprio repositório.
+MyTools mantém separados os repositórios Prototypa, Dodocx, Draftus e Nodiagramn. A interface copia uma instrução curta com o caminho da ferramenta selecionada; o Codex recebe somente essa seleção. Cada projeto mantém seu próprio código, documentação, dependências e testes.
 
-Antes de instalar, consulte o [catálogo de ferramentas](docs/catalogo-ferramentas.md), com finalidades, capacidades confirmadas, exemplos de uso, pré-requisitos e limitações.
+Os quatro repositórios de ferramentas estão públicos. Consulte o [catálogo antes de escolher](docs/catalogo-ferramentas.md): ele explica a finalidade, os recursos que estão em `main`, os modos de uso documentados, os pré-requisitos e o que ainda está pendente. Clonar um repositório não significa que ele já tenha uma implementação pronta.
 
-## Ferramentas
+## Instalação e uso local
 
-| Ferramenta | Uso | Repositório |
-| --- | --- | --- |
-| **Prototypa** | Transformar requisitos e fluxos em wireframes. | [PHnsilva/Prototypa](https://github.com/PHnsilva/Prototypa) |
-| **Dodocx** | Estruturar, revisar e manter documentação de projetos. | [PHnsilva/Dodocx](https://github.com/PHnsilva/Dodocx) |
-| **Draftus** | Organizar GitHub Projects entre repositórios e organizações. | [PHnsilva/Draftus](https://github.com/PHnsilva/Draftus) |
-| **Nodiagramn** | Gerar diagramas a partir de descrições JSON. | [PHnsilva/Nodiagramn](https://github.com/PHnsilva/Nodiagramn) |
+Para pessoas com autorização de uso, o MyTools roda no Windows com PowerShell e Git. Node.js 24 ou superior e npm são necessários para preparar as dependências do Nodiagramn.
 
-## Instalar localmente
-
-No Windows, instale o Git e tenha acesso de leitura aos repositórios. Para preparar as quatro ferramentas, execute na pasta do MyTools:
+Na pasta do MyTools, instale ou atualize as ferramentas e abra o seletor:
 
 ```powershell
 .\install.ps1
-```
-
-O instalador clona os repositórios em tools/ usando a branch padrão e atualiza os clones existentes com git pull --ff-only. Ele recusa substituir pastas que não sejam clones do repositório esperado.
-
-Quando encontra o pacote do Nodiagramn, o instalador prepara suas dependências com npm ci --ignore-scripts. Isso requer Node.js 24 LTS ou superior. Os outros repositórios não recebem comandos de instalação presumidos.
-
-Se algum repositório estiver privado, o Git precisa estar autenticado com uma conta que tenha acesso de leitura. O conteúdo instalado vem da branch padrão publicada no GitHub; arquivos locais ou mudanças que existam apenas em branches e PRs não integrados não são copiados automaticamente.
-
-## Escolher e usar uma ferramenta
-
-Abra `index.html` no navegador ou execute:
-
-```powershell
 .\Open-MyTools.ps1
 ```
 
-Selecione uma ferramenta e use **Copiar instrução para o Codex**. Cole o texto no Codex. A instrução contém o caminho absoluto da ferramenta escolhida, para funcionar mesmo quando o Codex estiver em outro diretório, e orienta o agente a consultar apenas os arquivos necessários daquele repositório.
+O instalador baixa a branch padrão de cada repositório público em uma pasta separada dentro de `tools/`. Em clones existentes, confere o remoto, exige alterações locais salvas e a branch padrão selecionada e atualiza somente com fast-forward. Se encontrar mudanças locais, outra branch ou `detached HEAD`, preserva o clone e informa a pendência.
 
-O catálogo detalhado informa se cada capacidade está na branch padrão. Na verificação de 2026-12-12, Prototypa, Dodocx e Draftus ainda tinham somente README em `main`; a implementação do Draftus estava em PR aberto, enquanto Nodiagramn já tinha CLI em `main`. O instalador não trata código de branches ou PRs não integrados como versão instalada.
+Para Nodiagramn, quando `package.json` estiver disponível e Node.js 24 ou superior estiver instalado, o script prepara as dependências fixadas com `npm ci --ignore-scripts`. Prototypa, Dodocx e Draftus não recebem comandos de instalação que seus repositórios ainda não publicaram.
 
-O seletor não executa as ferramentas. O Codex lê o repositório local selecionado e segue as instruções da própria ferramenta. A interface é estática e funciona sem servidor; depois da instalação inicial, não precisa de conexão para escolher uma ferramenta. Instalar e atualizar os repositórios exige conexão com o GitHub.
+Na interface, selecione uma ferramenta e clique em **Copiar instrução para o Codex**. Cole o texto no Codex. O seletor é uma página estática: não executa as ferramentas nem chama APIs ou serviços externos. Depois de clonar os repositórios, a seleção local funciona sem conexão.
 
-## Custos e testes
+## Estado das ferramentas
 
-O MyTools não chama APIs de modelos, não provisiona hospedagem e não faz cobranças. A instalação usa GitHub e, para o Nodiagramn, baixa as dependências declaradas pelo próprio repositório. Os custos e testes específicos de cada ferramenta pertencem ao respectivo projeto.
+Conferido em 13/12/2026: Prototypa e Dodocx ainda têm apenas README em `main`; Draftus tem a implementação CLI/MCP em desenvolvimento no PR #4; Nodiagramn publica a CLI 0.2.0 em `main`, incluindo diagramas C4, UML, catálogo offline e edição incremental. Nodiagramn ainda não tem release publicada. O catálogo detalha cada recurso e separa o que está publicado do que permanece em PR.
 
-A economia de tokens deve ser medida e documentada por cada ferramenta. O MyTools apenas seleciona uma delas e evita encaminhar ao Codex as instruções das outras.
+Consulte também o [escopo, requisitos e estado do sistema](docs/escopo.md) e o [diagrama de implantação local](docs/arquitetura-local.png).
 
-## Escopo e arquitetura
+## Custos e economia de tokens
 
-Consulte [escopo, requisitos e estado das ferramentas](docs/escopo.md) e o [diagrama do fluxo local](docs/arquitetura-local.png).
+O MyTools não hospeda serviços, executa modelos nem chama APIs pagas. A instalação usa GitHub e npm; o instalador desativa scripts de instalação das dependências. O sistema apenas encaminha a instrução da ferramenta selecionada. Cada projeto é responsável por seus próprios testes e medições; MyTools não garante um percentual de economia de tokens.
