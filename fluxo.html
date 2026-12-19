@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyTools · Fluxo de projeto</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #17283a; background: #f4f7f8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    header { background: #101f31; color: white; }
+    header div, main { max-width: 960px; margin: auto; padding: 20px; }
+    header div { display: flex; align-items: center; gap: 12px; }
+    header img { width: 42px; height: 42px; }
+    header a { margin-left: auto; color: #b9f36b; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-size: clamp(28px, 5vw, 42px); letter-spacing: -.04em; margin-bottom: 8px; }
+    h2 { font-size: 21px; margin-bottom: 14px; }
+    p, small { line-height: 1.5; }
+    .muted, small { color: #5d6c79; }
+    section { background: white; border: 1px solid #e0e8eb; border-radius: 16px; padding: 22px; margin: 18px 0; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    label { display: grid; gap: 6px; font-weight: 650; font-size: 14px; }
+    input, select, textarea, button { font: inherit; }
+    input, select, textarea { width: 100%; border: 1px solid #bdcbd2; border-radius: 8px; padding: 9px; color: inherit; background: white; }
+    textarea { resize: vertical; min-height: 75px; }
+    button { border: 0; border-radius: 9px; background: #17283a; color: white; padding: 10px 14px; cursor: pointer; font-weight: 650; }
+    button.secondary { background: #e7f2ec; color: #19483e; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    :focus-visible { outline: 3px solid #249e8b; outline-offset: 2px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 15px; align-items: center; }
+    fieldset { border: 1px solid #bdcbd2; border-radius: 8px; margin: 14px 0 0; }
+    .route-options { display: flex; flex-wrap: wrap; gap: 12px; }
+    .route-options label { display: flex; align-items: center; gap: 5px; }
+    .route-options input { width: auto; }
+    .route-choice { display: grid; gap: 5px; min-width: 125px; }
+    .stages { list-style: none; padding: 0; display: grid; gap: 8px; }
+    .stages li { border: 1px solid #dce5e9; border-radius: 9px; padding: 12px; overflow-wrap: anywhere; }
+    .stages strong { display: block; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f1f5f6; border-radius: 9px; padding: 12px; font-size: 13px; }
+    .notice { padding: 10px 12px; border-radius: 8px; background: #edf6ec; color: #315348; }
+    #message { min-height: 24px; overflow-wrap: anywhere; }
+    [hidden] { display: none !important; }
+    @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } section { padding: 15px; } }
+  </style>
+</head>
+<body>
+  <header><div><img src="assets/mytools-logo.svg" alt=""><strong>MyTools</strong><a href="index.html">Voltar às ferramentas</a></div></header>
+  <main>
+    <h1>Fluxo de projeto</h1>
+    <p class="muted">Comece em qualquer etapa. Use uma ferramenta sozinha ou siga a sequência a partir do ponto escolhido.</p>
+    <section>
+      <h2>Preparar projeto</h2>
+      <form id="create-form">
+        <div class="grid">
+          <label>ID do projeto<input id="project-id" required placeholder="meu-projeto"></label>
+          <label>Nome do projeto<input id="project-name" required placeholder="Meu projeto"></label>
+          <label>Modo<select id="mode"><option value="sequence">Sequência a partir da etapa</option><option value="single">Somente uma ferramenta</option></select></label>
+          <label>Ferramenta inicial<select id="entry"></select></label>
+          <label>Ação<select id="action"></select></label>
+          <label>Arquivo principal relativo<input id="scope" required placeholder="docs/escopo.md"></label>
+          <label>Outros arquivos de entrada, um por linha<textarea id="inputs" placeholder="docs/arquitetura.md"></textarea></label>
+          <label>Passagem existente, opcional<input id="handoff" placeholder="docs/passagem.json"></label>
+          <label>Documentos solicitados, um por linha<textarea id="documents" placeholder="Especificação"></textarea></label>
+        </div>
+        <fieldset id="route-options">
+          <legend>Etapas da sequência</legend>
+          <div class="route-options" id="route-stages"></div>
+        </fieldset>
+        <div class="actions"><button type="submit">Criar fluxo</button></div>
+      </form>
+      <div class="actions">
+        <label for="import-file">Abrir fluxo existente</label>
+        <input id="import-file" type="file" accept=".json,application/json">
+      </div>
+    </section>
+    <section>
+      <h2>Arquivos locais</h2>
+      <div class="grid">
+        <label>Pasta absoluta do projeto<input id="project-root" placeholder="C:\Projetos\MeuProjeto"></label>
+        <label>Nome do arquivo do fluxo<input id="flow-name" value="mytools-flow.json"></label>
+      </div>
+      <p class="muted">Salve o fluxo exportado nessa pasta. A interface mantém as alterações somente nesta aba até a exportação.</p>
+      <div class="actions"><button id="export" disabled>Exportar fluxo</button></div>
+    </section>
+    <section id="progress" hidden>
+      <h2 id="progress-title">Etapas</h2>
+      <ol class="stages" id="stages"></ol>
+      <div class="actions"><button id="copy">Copiar próxima instrução</button></div>
+      <pre id="instruction" hidden></pre>
+      <p class="notice">A interface registra as evidências declaradas. Use a CLI para conferir os arquivos locais antes de seguir.</p>
+    </section>
+    <section id="updates" hidden>
+      <h2>Registrar resultado</h2>
+      <form id="record-form">
+        <label>Resultado JSON da etapa<textarea id="result" rows="9" required></textarea></label>
+        <div class="actions"><button type="submit">Registrar resultado</button></div>
+      </form>
+      <form id="block-form">
+        <label>Motivo da pendência<input id="block-reason" required></label>
+        <div class="actions"><button class="secondary" type="submit">Registrar pendência</button></div>
+      </form>
+    </section>
+    <section id="reopen" hidden>
+      <h2>Reabrir etapa</h2>
+      <form id="reset-form">
+        <div class="grid">
+          <label>Etapa<select id="reset-stage"></select></label>
+          <label>Motivo<input id="reset-reason" required></label>
+        </div>
+        <p class="muted">A etapa e as posteriores voltam a ficar pendentes. O histórico e os arquivos são preservados.</p>
+        <button class="secondary" type="submit">Reabrir</button>
+      </form>
+    </section>
+    <p id="message" role="status" aria-live="polite"></p>
+  </main>
+  <script src="fluxo-core.js" defer></script>
+  <script src="fluxo-ui.js" defer></script>
+</body>
+</html>

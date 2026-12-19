@@ -1,73 +1,57 @@
 # Catálogo das ferramentas
 
-Este guia serve para escolher uma ferramenta antes de instalar. Foi conferido em 13/12/2026 nos repositórios públicos, nos READMEs da branch padrão `main` e, quando indicado, no PR de implementação.
+Consulte este guia antes de instalar. A conferência de 19/12/2026 considerou as branches padrão e os PRs indicados. Os quatro repositórios estavam públicos. A instalação segue a branch padrão e preserva as pastas locais modificadas.
 
-## O que o MyTools faz
+| Ferramenta | Finalidade | Estado verificado em `main` |
+| --- | --- | --- |
+| [Dodocx](https://github.com/PHnsilva/Dodocx) | Estruturar, revisar e manter documentação de projetos. | README de apresentação. Os PRs [#2](https://github.com/PHnsilva/Dodocx/pull/2) e [#3](https://github.com/PHnsilva/Dodocx/pull/3) estavam em rascunho. |
+| [Nodiagramn](https://github.com/PHnsilva/Nodiagramn) | Criar e editar diagramas locais em PNG. | CLI 0.2.0 com C4 de implantação, UML de atividades e casos de uso, catálogo offline e edição incremental. O [PR #46](https://github.com/PHnsilva/Nodiagramn/pull/46) estava em rascunho. |
+| [Draftus](https://github.com/PHnsilva/Draftus) | Organizar GitHub Projects e Issues. | README de apresentação. A CLI/MCP permanece em desenvolvimento nos PRs [#4](https://github.com/PHnsilva/Draftus/pull/4) e [#18](https://github.com/PHnsilva/Draftus/pull/18). |
+| [Prototypa](https://github.com/PHnsilva/Prototypa) | Transformar requisitos e fluxos em wireframes revisáveis. | README de apresentação. O [PR #1](https://github.com/PHnsilva/Prototypa/pull/1) tratava da licença. |
 
-O MyTools instala os quatro repositórios em pastas separadas, abre uma interface local e copia uma instrução para o Codex apontando somente para a ferramenta selecionada. Ele não combina os códigos, não executa as ferramentas e não chama modelos ou APIs. O código e as instruções de uso de cada ferramenta continuam no repositório dela.
+## Instalação
 
-No Windows, instale Git, Node.js 24 ou superior e npm. Na pasta do MyTools, execute:
+No Windows, instale Git, Node.js 24 ou superior e npm. Na pasta do MyTools, execute
 
-```powershell
+~~~powershell
 .\install.ps1
 .\Open-MyTools.ps1
-```
+~~~
 
-Git clona as branches padrão públicas em `tools/`. O instalador prepara dependências com `npm ci --ignore-scripts` somente para Nodiagramn. Depois, selecione uma ferramenta, copie a instrução e cole no Codex. A interface funciona sem servidor e pode ser aberta sem conexão depois que os arquivos locais estiverem disponíveis.
+O instalador clona os repositórios em `tools/`. Para Nodiagramn, prepara as dependências publicadas com `npm ci --ignore-scripts`. Os demais repositórios ainda não publicam comandos de instalação executáveis em `main`. PRs em desenvolvimento não são instalados automaticamente.
 
-O MyTools instala o conteúdo que está em `main`. Branches de desenvolvimento e PRs abertos não são tratados como versões disponíveis. “Instalada” significa que o repositório foi clonado; não significa que exista uma implementação executável publicada nele.
+## Uso independente
 
-## Ferramentas
+Selecione a ferramenta no MyTools e copie a instrução para o Codex. Para criar uma rota parcial ou revisar um artefato existente, abra [o fluxo](../fluxo.html) e selecione a ação e as entradas. Cada ferramenta pode receber arquivos existentes. O manifesto de passagem é opcional na entrada independente.
 
-| Ferramenta | Para que serve | O que está disponível em `main` em 13/12/2026 |
-| --- | --- | --- |
-| [Prototypa](https://github.com/PHnsilva/Prototypa) | Transformar requisitos e fluxos em wireframes. | README de apresentação; ainda sem implementação ou instruções executáveis. |
-| [Dodocx](https://github.com/PHnsilva/Dodocx) | Estruturar, revisar e manter documentação de projetos em Markdown, PDF e outros formatos. | README de apresentação; ainda sem implementação ou instruções executáveis. |
-| [Draftus](https://github.com/PHnsilva/Draftus) | Organizar GitHub Projects entre repositórios e organizações. | README de apresentação; CLI/MCP está em desenvolvimento no [PR #4](https://github.com/PHnsilva/Draftus/pull/4), ainda fora de `main`. |
-| [Nodiagramn](https://github.com/PHnsilva/Nodiagramn) | Criar e editar diagramas locais em PNG. | CLI 0.2.0 em `main`: diagramas C4 de implantação, UML de atividades e casos de uso, catálogo offline de tecnologias/logos e edição incremental. O README informa que ainda não há release publicada. |
-
-### Prototypa
-
-O README de `main` apresenta a ferramenta como um meio de converter requisitos e fluxos em wireframes claros, revisáveis e exportáveis. O repositório ainda não publica uma implementação, comando de instalação ou modo de uso executável. O MyTools permite localizar e selecionar o repositório, mas não transforma essa apresentação em uma ferramenta pronta.
-
-### Dodocx
-
-O README de `main` descreve uma ferramenta para estruturar, revisar e manter documentação de projetos em Markdown, PDF e outros formatos documentais. A branch padrão ainda contém somente essa apresentação; não publica implementação nem passos de execução.
-
-### Draftus
-
-O propósito declarado é organizar GitHub Projects entre repositórios e organizações. A branch padrão ainda contém somente o README. Uma CLI local e um servidor MCP stdio estão descritos no [PR de implementação #4](https://github.com/PHnsilva/Draftus/pull/4), que permanece aberto em rascunho; essa implementação não é baixada pelo MyTools.
-
-O PR descreve planejamento e aplicação de alterações em Projects e Issues, com perfis de quadro, campos, dependências, iterações e views. Esses recursos são trabalho em desenvolvimento, não capacidades disponíveis em `main`. Para usá-los será necessário aguardar a integração e seguir as instruções e limites que forem publicados no repositório.
+As ações de criação, revisão e integração descritas no fluxo são objetivos de coordenação. Quando a implementação nativa ainda não estiver publicada, registre a pendência e consulte o repositório da ferramenta.
 
 ### Nodiagramn
 
-Nodiagramn transforma uma entrada JSON em PNG com layout automático. Em `main`, a CLI oferece:
+Em seu checkout, consulte o README e os exemplos nativos. O nome da CLI publicada ainda é `nodiagranm`.
 
-- **C4 de implantação:** elementos, ambientes, tecnologias, dependências e relações entre sistemas.
-- **UML de atividades:** ações, raias, decisões, junções e fluxo de processo.
-- **UML de casos de uso:** atores, objetivos e relações `include` e `extend`.
-- **Catálogo offline:** pesquisa fichas de orientação arquitetural e IDs de tecnologias/logos que podem ser usados em diagramas.
-- **Edição de diagramas existentes:** acompanha JSON e PNG, consulta elementos, prepara e valida alterações incrementais, renderiza a revisão e mantém histórico com reversão.
-
-Requer Git, Node.js 24 ou superior e npm. No checkout de Nodiagramn, as instruções do repositório documentam:
-
-```powershell
+~~~powershell
 npm.cmd ci --ignore-scripts
 node .\bin\nodiagranm.js .\examples\implantacao.json --check
 node .\bin\nodiagranm.js .\examples\implantacao.json -o .\examples\implantacao.png
 node .\bin\nodiagranm.js .\examples\atividades.json -o .\examples\atividades.png
 node .\bin\nodiagranm.js .\examples\casos-de-uso.json -o .\examples\casos-de-uso.png
-node .\bin\nodiagranm.js catalog search "banco distribuído" --kind decisions --json
+node .\bin\nodiagranm.js catalog search 'banco distribuído' --kind decisions --json
 node .\bin\nodiagranm.js --help
-```
+~~~
 
-Para editar um diagrama existente, consulte a seção **Evoluir um diagrama existente** do README de Nodiagramn; ela documenta `track`, `query`, deltas, prévia, histórico e reversão. O nome do repositório é **Nodiagramn**; `nodiagranm` é o nome do comando e do arquivo CLI.
+Para evoluir um diagrama existente, consulte a seção de edição incremental do README. A CLI documenta consultas, prévias, aplicação de deltas, histórico e reversão.
 
-## Independência, licença e limites
+### Draftus
 
-Cada pasta em `tools/` é um clone de um repositório independente. O Codex recebe apenas o nome e o caminho da ferramenta selecionada; MyTools não copia as instruções das outras ferramentas para a conversa.
+Os PRs descrevem uma CLI e servidor MCP para planejar e aplicar alterações em Issues e Projects. Consulte a revisão específica antes de usar. Escritas no GitHub exigem autorização.
 
-O repositório MyTools usa a Licença Proprietária de Consulta (LPC) 1.0. As quatro ferramentas mantêm seus próprios repositórios, branches e licenças. Antes de qualquer uso, consulte o `LICENSE` e a branch padrão do repositório correspondente; a licença do MyTools não concede autorização para usar o código das outras ferramentas. Se o pedido de licença delas ainda estiver somente em PR, esse PR não altera os termos de `main`.
+### Dodocx e Prototypa
 
-O MyTools não mede nem promete economia de tokens. Cada ferramenta responde pelos próprios testes e medições. A interface local não cria hospedagem, servidor ou chamadas pagas; a instalação baixa repositórios públicos e, para Nodiagramn, dependências declaradas no lockfile.
+Os READMEs apresentam as finalidades. Geração, modelagem e revisão independentes estão em definição nos projetos. Os comandos ainda não estão publicados em `main`.
+
+## Licença e limites
+
+O MyTools usa a Licença Proprietária de Consulta 1.0. Consulte o `LICENSE` de cada ferramenta antes de usá-la. Solicitações de autorização podem ser enviadas a [PHnsilva1@gmail.com](mailto:PHnsilva1@gmail.com).
+
+Cada ferramenta responde pelos próprios testes e medições de tokens. O MyTools encaminha instruções e referências locais. A economia percentual ainda precisa ser medida em cada ferramenta.

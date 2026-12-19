@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "title": "MyTools · implantação local das ferramentas",
+  "title": "MyTools · implantação e fluxo local",
   "environment": "Windows local",
   "direction": "horizontal",
-  "summary": "MyTools instala quatro repositórios independentes; a interface copia ao Codex somente o caminho selecionado.",
+  "summary": "MyTools mantém quatro repositórios separados e prepara instruções para uma etapa ou sequência. O fluxo registra referências a arquivos locais do projeto.",
   "nodes": [
     {
       "id": "computer",
@@ -21,7 +21,7 @@
     {
       "id": "user",
       "name": "Usuário",
-      "responsibility": "Escolhe uma ferramenta, copia e cola sua instrução.",
+      "responsibility": "Escolhe uma ferramenta ou rota e cola a instrução no Codex.",
       "role": "user"
     }
   ],
@@ -42,6 +42,23 @@
       "name": "Instalador MyTools",
       "responsibility": "Clona e atualiza com segurança cada ferramenta em pasta separada.",
       "technology": "PowerShell e Git"
+    },
+    {
+      "id": "flow",
+      "parent": "computer",
+      "kind": "container",
+      "name": "Fluxo MyTools",
+      "responsibility": "Organiza etapas, ações e referências. Prepara a próxima instrução.",
+      "technology": "HTML, JavaScript e CLI Node.js"
+    },
+    {
+      "id": "projectfiles",
+      "parent": "computer",
+      "kind": "container",
+      "role": "filesystem",
+      "name": "Arquivos do projeto",
+      "responsibility": "Armazena entradas, resultados e estado do fluxo.",
+      "technology": "JSON e arquivos locais"
     },
     {
       "id": "clipboard",
@@ -97,7 +114,7 @@
     {
       "id": "codex",
       "name": "Codex",
-      "responsibility": "Consulta somente o caminho local selecionado e copiado pelo usuário."
+      "responsibility": "Recebe a instrução copiada e consulta a ferramenta e os arquivos indicados."
     }
   ],
   "relationships": [
@@ -113,6 +130,21 @@
     },
     {
       "from": "user",
+      "to": "flow",
+      "label": "Define rota e acompanha etapas"
+    },
+    {
+      "from": "flow",
+      "to": "clipboard",
+      "label": "Copia a próxima instrução"
+    },
+    {
+      "from": "flow",
+      "to": "projectfiles",
+      "label": "Confere arquivos e registra referências"
+    },
+    {
+      "from": "user",
       "to": "codex",
       "label": "Cola a instrução"
     },
@@ -120,11 +152,6 @@
       "from": "installer",
       "to": "github",
       "label": "Clona ou atualiza branches padrão"
-    },
-    {
-      "from": "installer",
-      "to": "github",
-      "label": "Obtém branches padrão públicas"
     },
     {
       "from": "installer",

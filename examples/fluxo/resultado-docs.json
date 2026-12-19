@@ -1,0 +1,8 @@
+{
+  "stage": "docs",
+  "outputs": [
+    { "kind": "documentation", "path": "documentacao.md" },
+    { "kind": "handoff", "path": "passagem.json" }
+  ],
+  "validation": "Exemplo ilustrativo. Substitua esta descrição pela evidência da validação realizada."
+}
