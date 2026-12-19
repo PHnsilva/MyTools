@@ -56,6 +56,15 @@ function updateRoute() {
   }
 }
 for (const stage of core.STAGES) option(byId("entry"), stage.id, stage.tool);
+for (const stage of core.STAGES) {
+  const label = document.createElement("label");
+  const input = document.createElement("input");
+  input.id = "tool-path-" + stage.id;
+  input.placeholder = "Pasta padrão";
+  label.appendChild(document.createTextNode(stage.tool));
+  label.appendChild(input);
+  byId("tool-path-fields").appendChild(label);
+}
 byId("entry").addEventListener("change", () => { updateActions(); updateRoute(); });
 byId("mode").addEventListener("change", updateRoute);
 updateActions();
@@ -68,6 +77,38 @@ function fileName() {
   }
   return name;
 }
+function toolConfig() {
+  const toolPaths = {};
+  for (const stage of core.STAGES) {
+    const location = value("tool-path-" + stage.id);
+    if (location) toolPaths[stage.tool] = location;
+  }
+  return core.validateToolConfig({ version: 1, toolPaths });
+}
+function downloadJson(name, data) {
+  const url = URL.createObjectURL(new Blob([pretty(data) + "\n"], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+byId("tool-config-file").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const config = core.validateToolConfig(JSON.parse(await file.text()));
+    for (const stage of core.STAGES) byId("tool-path-" + stage.id).value = config.toolPaths[stage.tool] || "";
+    message("Configuração local carregada.");
+  } catch (error) { message(error.message); }
+  finally { event.target.value = ""; }
+});
+byId("export-config").addEventListener("click", () => run(() => {
+  downloadJson("mytools.local.json", toolConfig());
+  message("Salve mytools.local.json na pasta do MyTools para a CLI.");
+}));
 function localRoot() {
   if (location.protocol !== "file:") throw new Error("Abra o MyTools pela instalação local.");
   const url = new URL(".", location.href);
@@ -170,14 +211,7 @@ byId("import-file").addEventListener("change", async (event) => {
 byId("export").addEventListener("click", () => run(() => {
   if (!flow) return;
   const name = fileName();
-  const url = URL.createObjectURL(new Blob([pretty(flow) + "\n"], { type: "application/json" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadJson(name, flow);
   dirty = false;
   message("Fluxo exportado. Guarde o arquivo na pasta do projeto.");
 }));
@@ -188,7 +222,8 @@ byId("copy").addEventListener("click", async () => {
     const mytools = localRoot();
     const instruction = core.buildInstruction(flow, {
       projectRoot: root, flowFile: join(root, fileName()), cliRoot: mytools,
-      toolsRoot: join(mytools, "tools"), contract: join(mytools, "docs/contrato-fluxo.md")
+      toolsRoot: join(mytools, "tools"), toolPaths: toolConfig().toolPaths,
+      contract: join(mytools, "docs/contrato-fluxo.md")
     });
     const preview = byId("instruction");
     preview.textContent = instruction;

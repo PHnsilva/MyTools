@@ -29,6 +29,8 @@ Na interface, selecione uma ferramenta e copie a instrução para o Codex. Para 
 
 O seletor e o fluxo não executam as ferramentas nem chamam APIs. A CLI local registra e confere arquivos. Consulte o [guia do fluxo](docs/fluxo.md) e o [contrato de passagem](docs/contrato-fluxo.md). Depois de clonar as ferramentas, a interface funciona sem conexão.
 
+Para usar cópias de trabalho específicas, configure as pastas locais pelo fluxo. A CLI lê `mytools.local.json` e as interfaces aceitam o arquivo pela opção de carregamento. Os detalhes estão no guia do fluxo.
+
 ## Estado das ferramentas
 
 Conferido em 19/12/2026. Prototypa e Dodocx ainda têm apenas apresentação em `main`. Draftus mantém a implementação CLI/MCP em PRs, incluindo o #18. Nodiagramn publica a CLI 0.2.0 em `main`, incluindo diagramas C4, UML, catálogo offline e edição incremental. O [catálogo](docs/catalogo-ferramentas.md) separa recursos publicados e trabalho em desenvolvimento.

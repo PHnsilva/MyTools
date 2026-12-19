@@ -121,6 +121,7 @@
         <h1 id="page-title">O que vamos usar nesta tarefa?</h1>
         <p class="intro-copy">Escolha uma ferramenta para esta tarefa. MyTools prepara uma instrução curta para o Codex usar somente a ferramenta selecionada. <a class="catalog-link" href="docs/catalogo-ferramentas.md">Consulte o catálogo para comparar recursos e limitações.</a></p>
         <p class="intro-copy"><a class="catalog-link" href="fluxo.html">Abrir fluxo de projeto</a> para usar uma ferramenta sozinha, revisar um projeto existente ou seguir uma sequência.</p>
+        <p class="intro-copy"><label>Carregar pastas locais das ferramentas <input id="tool-config" type="file" accept=".json,application/json"></label></p>
       </div>
       <span class="count-chip">4 repositórios independentes</span>
     </section>
@@ -155,6 +156,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="fluxo-core.js"></script>
   <script>
     const tools = [
       {
@@ -211,6 +213,18 @@
     const toast = document.getElementById("toast");
     let selectedId = null;
     let toastTimer = null;
+    let toolPaths = {};
+
+    document.getElementById("tool-config").addEventListener("change", async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const config = MyToolsFlow.validateToolConfig(JSON.parse(await file.text()));
+        toolPaths = config.toolPaths;
+        notify("Pastas locais carregadas nesta aba.");
+      } catch (error) { notify(error.message); }
+      finally { event.target.value = ""; }
+    });
 
     try { selectedId = localStorage.getItem(storageKey); } catch (_) { /* A seleção continua funcionando nesta aba. */ }
     if (!tools.some((tool) => tool.id === selectedId)) selectedId = null;
@@ -281,10 +295,13 @@
         notify("Abra a instalação local do MyTools para copiar o caminho da ferramenta.");
         return;
       }
-      const toolPath = `${root}\\tools\\${tool.folder}`;
+      const toolPath = toolPaths[tool.name] || `${root}\\tools\\${tool.folder}`;
       const installPath = `${root}\\install.ps1`;
       const availabilityNote = tool.publishedOnDefaultBranch ? "" : " Se a implementação não estiver presente, informe isso sem presumir que a ferramenta está pronta.";
-      const instruction = `Use ${tool.name} nesta tarefa. Repositório local: "${toolPath}". Leia README.md e só os arquivos necessários; não carregue outras ferramentas. Se a pasta não existir, solicite a execução de "${installPath}".${availabilityNote}`;
+      const missingPath = toolPaths[tool.name]
+        ? " Se a pasta não existir, informe que o caminho local precisa ser atualizado."
+        : ` Se a pasta não existir, solicite a execução de "${installPath}".`;
+      const instruction = `Use ${tool.name} nesta tarefa. Repositório local: "${toolPath}". Leia README.md e os arquivos necessários para esta tarefa.${missingPath}${availabilityNote}`;
 
       try {
         await navigator.clipboard.writeText(instruction);

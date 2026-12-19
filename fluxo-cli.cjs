@@ -25,6 +25,11 @@ function readJson(file) {
   catch (error) { throw new Error("Não foi possível ler o JSON " + file + ". " + error.message); }
 }
 function parseJson(value) { return JSON.parse(value.replace(/^\uFEFF/, "")); }
+function toolPaths() {
+  const file = path.join(__dirname, "mytools.local.json");
+  if (!fs.existsSync(file)) return {};
+  return flowCore.validateToolConfig(readJson(file)).toolPaths;
+}
 function fileInProject(root, relative) {
   const normalized = flowCore.relativePath(relative);
   const target = path.resolve(root, ...normalized.split("/"));
@@ -147,6 +152,7 @@ function main(args) {
     console.log(flowCore.buildInstruction(flow, {
       projectRoot: root, flowFile: file, cliRoot,
       toolsRoot: path.join(cliRoot, "tools"),
+      toolPaths: toolPaths(),
       contract: path.join(cliRoot, "docs", "contrato-fluxo.md")
     }));
     return;

@@ -83,6 +83,19 @@
       <p class="muted">Salve o fluxo exportado nessa pasta. A interface mantém as alterações somente nesta aba até a exportação.</p>
       <div class="actions"><button id="export" disabled>Exportar fluxo</button></div>
     </section>
+    <section>
+      <details>
+        <summary>Pastas locais das ferramentas</summary>
+        <p class="muted">Use caminhos absolutos para selecionar cópias de trabalho específicas. Campos vazios usam as pastas padrão em tools.</p>
+        <div class="grid" id="tool-path-fields"></div>
+        <div class="actions">
+          <label for="tool-config-file">Abrir configuração local</label>
+          <input id="tool-config-file" type="file" accept=".json,application/json">
+          <button id="export-config" class="secondary">Exportar configuração</button>
+        </div>
+        <p class="muted">Para a CLI, salve a configuração exportada como mytools.local.json na pasta do MyTools. Na interface, abra o arquivo ou preencha os caminhos nesta aba.</p>
+      </details>
+    </section>
     <section id="progress" hidden>
       <h2 id="progress-title">Etapas</h2>
       <ol class="stages" id="stages"></ol>

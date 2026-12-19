@@ -23,6 +23,26 @@ As etapas escolhidas seguem a ordem Dodocx, Nodiagramn, Draftus e Prototypa. A r
 
 A interface mantém o estado em memória até a exportação. O navegador não consegue conferir os arquivos locais. A CLI registra hashes quando o resultado é salvo por ela. Resultados registrados pela interface ficam marcados como declarados.
 
+## Usar cópias locais específicas
+
+Em **Pastas locais das ferramentas**, informe os caminhos absolutos dos repositórios que deseja usar. Exporte a configuração como `mytools.local.json` na pasta do MyTools. A CLI lê esse arquivo automaticamente. Para usar os mesmos caminhos nas interfaces, carregue o arquivo pela opção de configuração. Campos vazios usam os clones em `tools/`.
+
+O arquivo fica ignorado pelo Git. Exemplo de configuração para outra máquina
+
+~~~json
+{
+  "version": 1,
+  "toolPaths": {
+    "Dodocx": "C:\\Projetos\\Dodocx",
+    "Nodiagramn": "C:\\Projetos\\Nodiagramn",
+    "Draftus": "C:\\Projetos\\Draftus",
+    "Prototypa": "C:\\Projetos\\Prototypa"
+  }
+}
+~~~
+
+Cada caminho pode apontar para uma cópia de trabalho do repositório. Confira a branch e a disponibilidade da implementação antes de usar.
+
 ## Pela CLI
 
 Os exemplos usam uma pasta de projeto que já contém os arquivos indicados. Ajuste os caminhos à sua instalação.

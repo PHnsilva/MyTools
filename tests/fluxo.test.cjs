@@ -107,6 +107,17 @@ test("instruções usam apenas a etapa e referências pertinentes", () => {
   assert.throws(() => core.buildInstruction(flow, { ...locations, projectRoot: "relativo" }));
 });
 
+test("pastas locais podem apontar para cópias de trabalho específicas", () => {
+  const config = core.validateToolConfig({ version: 1, toolPaths: { Nodiagramn: "C:\\Trabalho\\diagramas" } });
+  const flow = core.createFlow(project, { scope: "docs/modelo.json" }, {
+    mode: "single", entry: "diagrams", action: "review"
+  });
+  const prompt = core.buildInstruction(flow, { ...locations, toolPaths: config.toolPaths });
+  assert.match(prompt, /C:\\Trabalho\\diagramas/);
+  assert.throws(() => core.validateToolConfig({ version: 1, toolPaths: { Outra: "C:\\Projeto" } }));
+  assert.throws(() => core.validateToolConfig({ version: 1, toolPaths: { Draftus: "relativo" } }));
+});
+
 function withProject(fn) {
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "mytools-flow-test-"));
   try {

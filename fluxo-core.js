@@ -72,7 +72,20 @@
   function absolutePath(value, label) {
     const path = text(value, label);
     if (!/^(?:[A-Za-z]:[\\/]|\\\\[^\\]+\\[^\\]+|\/)/.test(path)) fail(label + " deve ser um caminho absoluto.");
+    if (/^[A-Za-z]:[\\/]$/.test(path)) return path;
     return path.replace(/[\\/]+$/, "") || "/";
+  }
+  function validateToolConfig(config) {
+    object(config, "Configuração local");
+    if (config.version !== 1) fail("Versão da configuração local não suportada.");
+    object(config.toolPaths, "Caminhos das ferramentas");
+    const known = new Set(STAGES.map((stage) => stage.tool));
+    const toolPaths = {};
+    for (const [tool, location] of Object.entries(config.toolPaths)) {
+      if (!known.has(tool)) fail("Ferramenta desconhecida " + tool + ".");
+      toolPaths[tool] = absolutePath(location, "Pasta de " + tool);
+    }
+    return { version: 1, toolPaths };
   }
   function join(root, path) {
     const separator = /^[A-Za-z]:|^\\\\/.test(root) ? "\\" : "/";
@@ -343,7 +356,9 @@
     const flowFile = absolutePath(locations.flowFile, "Arquivo do fluxo");
     const lines = [
       "Use " + next.tool + " para " + ACTION_LABELS[next.action] + " no projeto " + flow.project.name + ".",
-      "Ferramenta local " + join(toolsRoot, next.tool) + ". Leia o README e as instruções desse repositório. Se a implementação estiver ausente, registre a pendência.",
+      "Ferramenta local " + (locations.toolPaths?.[next.tool]
+        ? absolutePath(locations.toolPaths[next.tool], "Pasta de " + next.tool)
+        : join(toolsRoot, next.tool)) + ". Leia o README e as instruções desse repositório. Se a implementação estiver ausente, registre a pendência.",
       "Fluxo " + flowFile + ". Projeto " + flow.project.id + ".",
       "Pasta do projeto " + projectRoot + ".",
       "Arquivo principal " + join(projectRoot, flow.request.scope) + ".",
@@ -388,5 +403,5 @@
     return lines.join("\n");
   }
 
-  return { STAGES, ACTIONS, ACTION_LABELS, OPTIONAL, createFlow, validateFlow, validateHandoff, nextStage, recordStage, blockStage, resetStage, buildInstruction, relativePath, absolutePath };
+  return { STAGES, ACTIONS, ACTION_LABELS, OPTIONAL, createFlow, validateFlow, validateHandoff, nextStage, recordStage, blockStage, resetStage, buildInstruction, relativePath, absolutePath, validateToolConfig };
 });
