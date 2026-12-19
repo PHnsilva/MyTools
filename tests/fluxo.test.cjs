@@ -144,9 +144,10 @@ test("CLI percorre as quatro etapas e detecta saídas alteradas", () => withProj
   ok("record", flow, path.join(temporary, "resultado.json"));
   assert.match(ok("next", flow), /Nodiagramn/);
   write("docs/modelo.json", { version: 1, example: true });
+  write("docs/modelo.trace.json", { version: 1, source: "RF-01" });
   // Apenas a assinatura PNG é necessária para este teste de transporte.
   write("docs/modelo.png", Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0]));
-  write("resultado.json", result("diagrams", { "diagram-source": "docs/modelo.json", "diagram-image": "docs/modelo.png" }));
+  write("resultado.json", result("diagrams", { "diagram-source": "docs/modelo.json", "diagram-image": "docs/modelo.png", "diagram-trace": "docs/modelo.trace.json" }));
   ok("record", flow, path.join(temporary, "resultado.json"));
   write("docs/plano.json", { items: [] });
   write("resultado.json", result("planning", { "work-plan": "docs/plano.json" }));

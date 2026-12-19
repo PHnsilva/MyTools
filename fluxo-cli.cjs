@@ -63,7 +63,7 @@ function verifyFiles(flow, root) {
         throw new Error("A saída mudou desde o registro " + key + ". Reabra a etapa " + stage.id + " antes de continuar.");
       }
       if (output.kind === "handoff") flowCore.validateHandoff(readJson(file), flow.project);
-      if (["diagram-source", "work-plan"].includes(output.kind)) {
+      if (["diagram-source", "diagram-trace", "work-plan"].includes(output.kind)) {
         const value = readJson(file);
         if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("A saída deve ser um objeto JSON " + output.path + ".");
       }

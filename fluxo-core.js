@@ -12,7 +12,7 @@
     },
     {
       id: "diagrams", tool: "Nodiagramn", outputs: ["diagram-source", "diagram-image"],
-      task: "Use os requisitos, casos de uso e fatos de arquitetura disponíveis. Prepare a entrada nativa da notação adequada, valide com a ferramenta e gere o PNG. Se faltarem fatos, registre a pendência."
+      task: "Use os requisitos, casos de uso e fatos de arquitetura disponíveis. Prepare a entrada nativa da notação adequada, valide com a ferramenta e gere o PNG. Registre o arquivo de rastreabilidade, se houver. Se faltarem fatos, registre a pendência."
     },
     {
       id: "planning", tool: "Draftus", outputs: ["work-plan"],
@@ -33,7 +33,7 @@
   const ACTION_LABELS = { create: "criar", review: "revisar", model: "modelar", organize: "organizar" };
   const OPTIONAL = {
     docs: ["documentation", "handoff", "review"],
-    diagrams: ["diagram-source", "diagram-image", "review"],
+    diagrams: ["diagram-source", "diagram-image", "diagram-trace", "review"],
     planning: ["work-plan", "work-result", "review"],
     prototype: ["prototype", "prototype-preview", "review"]
   };
@@ -369,7 +369,7 @@
       lines.push("Contrato da passagem " + contract + ".");
     }
     const priorOutputs = prior.flatMap((stage) => stage.outputs)
-      .filter((item) => ["documentation", "diagram-source", "work-plan", "review", "prototype"].includes(item.kind));
+      .filter((item) => ["documentation", "diagram-source", "diagram-trace", "work-plan", "review", "prototype"].includes(item.kind));
     if (priorOutputs.length) {
       lines.push("Resultados anteriores, se necessários, " + priorOutputs.map((item) => join(projectRoot, item.path)).join(", ") + ".");
     }

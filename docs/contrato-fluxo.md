@@ -68,7 +68,7 @@ O agente grava um JSON separado. O exemplo representa uma saída de documentaç�
 | Etapa | Saídas esperadas |
 | --- | --- |
 | Dodocx | `documentation` e, quando houver etapa posterior na rota, `handoff`. |
-| Nodiagramn | `diagram-source` com JSON nativo e `diagram-image` com PNG. |
+| Nodiagramn | `diagram-source` com JSON nativo e `diagram-image` com PNG. `diagram-trace` é opcional para rastreabilidade. |
 | Draftus | `work-plan` em JSON. `work-result` é opcional. |
 | Prototypa | `prototype` com arquivo de entrada do modelo editável. `prototype-preview` é opcional. |
 | Revisão de qualquer ferramenta | `review` com relatório separado de achados, localização, evidência, impacto e sugestão. |
