@@ -1,5 +1,7 @@
 # Uso do fluxo local
 
+Consulte a [validação conjunta](validacao-fluxo.md) para conhecer as revisões, os resultados e os limites da execução com dados sintéticos.
+
 Abra [a interface do fluxo](../fluxo.html) pelo MyTools ou use a CLI com Node.js 24 ou superior. O fluxo organiza referências e instruções para o Codex. A execução das ferramentas continua seguindo a documentação de cada repositório.
 
 ## Escolher a rota
