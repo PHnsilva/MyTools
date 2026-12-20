@@ -11,7 +11,7 @@
       task: "Use o escopo e os documentos solicitados para produzir a documentação e o arquivo de passagem conforme o contrato. Preserve fontes, IDs e dúvidas. Registre apenas fatos fornecidos."
     },
     {
-      id: "diagrams", tool: "Nodiagranm", outputs: ["diagram-source", "diagram-image"],
+      id: "diagrams", tool: "Nodiagramn", outputs: ["diagram-source", "diagram-image"],
       task: "Use os requisitos, casos de uso e fatos de arquitetura disponíveis. Prepare a entrada nativa da notação adequada, valide com a ferramenta e gere o PNG. Registre o arquivo de rastreabilidade, se houver. Se faltarem fatos, registre a pendência."
     },
     {
@@ -82,11 +82,8 @@
     const known = new Set(STAGES.map((stage) => stage.tool));
     const toolPaths = {};
     for (const [tool, location] of Object.entries(config.toolPaths)) {
-      const name = tool === "Nodiagramn" ? "Nodiagranm" : tool;
-      if (!known.has(name)) fail("Ferramenta desconhecida " + tool + ".");
-      const normalized = absolutePath(location, "Pasta de " + name);
-      if (toolPaths[name] && toolPaths[name] !== normalized) fail("Há dois caminhos para " + name + ".");
-      toolPaths[name] = normalized;
+      if (!known.has(tool)) fail("Ferramenta desconhecida " + tool + ".");
+      toolPaths[tool] = absolutePath(location, "Pasta de " + tool);
     }
     return { version: 1, toolPaths };
   }

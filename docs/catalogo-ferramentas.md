@@ -5,7 +5,7 @@ Consulte este guia antes de instalar. A conferência de 19/12/2026 considerou as
 | Ferramenta | Finalidade | Estado verificado em `main` |
 | --- | --- | --- |
 | [Dodocx](https://github.com/PHnsilva/Dodocx) | Estruturar, revisar e manter documentação de projetos. | README de apresentação. Os PRs [#2](https://github.com/PHnsilva/Dodocx/pull/2) e [#3](https://github.com/PHnsilva/Dodocx/pull/3) estavam em rascunho. |
-| [Nodiagranm](https://github.com/PHnsilva/Nodiagranm) | Criar e editar diagramas locais em PNG. | CLI 0.2.0 com C4 de implantação, UML de atividades e casos de uso, catálogo offline e edição incremental. O [PR #46](https://github.com/PHnsilva/Nodiagranm/pull/46) estava em rascunho. |
+| [Nodiagramn](https://github.com/PHnsilva/Nodiagramn) | Criar e editar diagramas locais em PNG. | CLI 0.2.0 com C4 de implantação, UML de atividades e casos de uso, catálogo offline e edição incremental. O [PR #46](https://github.com/PHnsilva/Nodiagramn/pull/46) estava em rascunho. |
 | [Draftus](https://github.com/PHnsilva/Draftus) | Organizar GitHub Projects e Issues. | README de apresentação. A CLI/MCP permanece em desenvolvimento nos PRs [#4](https://github.com/PHnsilva/Draftus/pull/4) e [#18](https://github.com/PHnsilva/Draftus/pull/18). |
 | [Prototypa](https://github.com/PHnsilva/Prototypa) | Transformar requisitos e fluxos em wireframes revisáveis. | README de apresentação. O [PR #1](https://github.com/PHnsilva/Prototypa/pull/1) tratava da licença. |
 
@@ -18,7 +18,7 @@ No Windows, instale Git, Node.js 24 ou superior e npm. Na pasta do MyTools, exec
 .\Open-MyTools.ps1
 ~~~
 
-O instalador clona os repositórios em `tools/`. Para Nodiagranm, prepara as dependências publicadas com `npm ci --ignore-scripts`. Os demais repositórios ainda não publicam comandos de instalação executáveis em `main`. PRs em desenvolvimento não são instalados automaticamente.
+O instalador clona os repositórios em `tools/`. Para Nodiagramn, prepara as dependências publicadas com `npm ci --ignore-scripts`. Os demais repositórios ainda não publicam comandos de instalação executáveis em `main`. PRs em desenvolvimento não são instalados automaticamente.
 
 ## Uso independente
 
@@ -26,9 +26,9 @@ Selecione a ferramenta no MyTools e copie a instrução para o Codex. Para criar
 
 As ações de criação, revisão e integração descritas no fluxo são objetivos de coordenação. Quando a implementação nativa ainda não estiver publicada, registre a pendência e consulte o repositório da ferramenta.
 
-### Nodiagranm
+### Nodiagramn
 
-Em seu checkout, consulte o README e os exemplos nativos. A CLI publicada usa o nome `nodiagranm`.
+Em seu checkout, consulte o README e os exemplos nativos. O nome da CLI publicada ainda é `nodiagranm`.
 
 ~~~powershell
 npm.cmd ci --ignore-scripts
