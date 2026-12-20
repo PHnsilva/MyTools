@@ -7,11 +7,11 @@ Abra [a interface do fluxo](../fluxo.html) pelo MyTools ou use a CLI com Node.js
 | Situação | Escolha |
 | --- | --- |
 | Projeto novo com todas as etapas | Sequência iniciada em Dodocx, com as quatro ferramentas selecionadas. |
-| Projeto existente que precisa de diagrama e protótipo | Sequência iniciada em Nodiagramn, com Nodiagramn e Prototypa selecionados. |
+| Projeto existente que precisa de diagrama e protótipo | Sequência iniciada em Nodiagranm, com Nodiagranm e Prototypa selecionados. |
 | Revisão de um diagrama, documento, plano ou protótipo | Somente a ferramenta correspondente, com a ação revisar. |
-| Modelagem de uma parte existente | Somente Nodiagramn ou Prototypa, com a ação modelar e os arquivos relevantes. |
+| Modelagem de uma parte existente | Somente Nodiagranm ou Prototypa, com a ação modelar e os arquivos relevantes. |
 
-As etapas escolhidas seguem a ordem Dodocx, Nodiagramn, Draftus e Prototypa. A rota pode omitir etapas e começar com arquivos já existentes. Escolha criar, modelar, organizar ou revisar conforme a ferramenta. O arquivo principal pode ser um escopo ou um artefato. Informe outros arquivos quando forem necessários. A passagem estruturada é opcional para entrada independente.
+As etapas escolhidas seguem a ordem Dodocx, Nodiagranm, Draftus e Prototypa. A rota pode omitir etapas e começar com arquivos já existentes. Escolha criar, modelar, organizar ou revisar conforme a ferramenta. O arquivo principal pode ser um escopo ou um artefato. Informe outros arquivos quando forem necessários. A passagem estruturada é opcional para entrada independente.
 
 ## Pela interface
 
@@ -34,7 +34,7 @@ O arquivo fica ignorado pelo Git. Exemplo de configuração para outra máquina
   "version": 1,
   "toolPaths": {
     "Dodocx": "C:\\Projetos\\Dodocx",
-    "Nodiagramn": "C:\\Projetos\\Nodiagramn",
+    "Nodiagranm": "C:\\Projetos\\Nodiagranm",
     "Draftus": "C:\\Projetos\\Draftus",
     "Prototypa": "C:\\Projetos\\Prototypa"
   }

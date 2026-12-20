@@ -99,7 +99,7 @@ test("instruções usam apenas a etapa e referências pertinentes", () => {
     mode: "single", entry: "diagrams", action: "review"
   });
   const prompt = core.buildInstruction(flow, locations);
-  assert.match(prompt, /Nodiagramn para revisar/);
+  assert.match(prompt, /Nodiagranm para revisar/);
   assert.match(prompt, /docs\\modelo\.json/);
   assert.match(prompt, /docs\\contexto\.md/);
   assert.doesNotMatch(prompt, /Dodocx|Draftus|Prototypa/);
@@ -108,7 +108,7 @@ test("instruções usam apenas a etapa e referências pertinentes", () => {
 });
 
 test("pastas locais podem apontar para cópias de trabalho específicas", () => {
-  const config = core.validateToolConfig({ version: 1, toolPaths: { Nodiagramn: "C:\\Trabalho\\diagramas" } });
+  const config = core.validateToolConfig({ version: 1, toolPaths: { Nodiagranm: "C:\\Trabalho\\diagramas" } });
   const flow = core.createFlow(project, { scope: "docs/modelo.json" }, {
     mode: "single", entry: "diagrams", action: "review"
   });
@@ -116,6 +116,8 @@ test("pastas locais podem apontar para cópias de trabalho específicas", () => 
   assert.match(prompt, /C:\\Trabalho\\diagramas/);
   assert.throws(() => core.validateToolConfig({ version: 1, toolPaths: { Outra: "C:\\Projeto" } }));
   assert.throws(() => core.validateToolConfig({ version: 1, toolPaths: { Draftus: "relativo" } }));
+  assert.equal(core.validateToolConfig({ version: 1, toolPaths: { Nodiagramn: "C:\\Trabalho\\diagramas" } }).toolPaths.Nodiagranm, "C:\\Trabalho\\diagramas");
+  assert.throws(() => core.validateToolConfig({ version: 1, toolPaths: { Nodiagramn: "C:\\A", Nodiagranm: "C:\\B" } }));
 });
 
 function withProject(fn) {
@@ -153,7 +155,7 @@ test("CLI percorre as quatro etapas e detecta saídas alteradas", () => withProj
   write("docs/passagem.json", example);
   write("resultado.json", result("docs", { documentation: "docs/spec.md", handoff: "docs/passagem.json" }));
   ok("record", flow, path.join(temporary, "resultado.json"));
-  assert.match(ok("next", flow), /Nodiagramn/);
+  assert.match(ok("next", flow), /Nodiagranm/);
   write("docs/modelo.json", { version: 1, example: true });
   write("docs/modelo.trace.json", { version: 1, source: "RF-01" });
   // Apenas a assinatura PNG é necessária para este teste de transporte.
@@ -180,7 +182,7 @@ test("CLI percorre as quatro etapas e detecta saídas alteradas", () => withProj
 test("CLI aceita revisão isolada e rejeita arquivos ausentes ou inválidos", () => withProject(({ temporary, write, flow, ok, fail }) => {
   write("docs/modelo.json", { version: 1 });
   ok("init", flow, "agenda", "Agenda", "docs/modelo.json", "--mode", "single", "--entry", "diagrams", "--action", "review");
-  assert.match(ok("next", flow), /Nodiagramn para revisar/);
+  assert.match(ok("next", flow), /Nodiagranm para revisar/);
   write("resultado.json", result("diagrams", { review: "docs/revisao.md" }));
   assert.match(fail("record", flow, path.join(temporary, "resultado.json")), /ausente/);
   write("docs/revisao.md", "Achados de teste.");
@@ -194,7 +196,7 @@ test("CLI aceita revisão isolada e rejeita arquivos ausentes ou inválidos", ()
   assert.match(fail("record", another, path.join(temporary, "resultado.json")), /PNG/);
   const partial = path.join(temporary, "parcial.json");
   ok("init", partial, "agenda", "Agenda", "docs/escopo.md", "--entry", "diagrams", "--stages", "diagrams,prototype", "--actions", "diagrams:review,prototype:review");
-  assert.match(ok("next", partial), /Nodiagramn para revisar/);
+  assert.match(ok("next", partial), /Nodiagranm para revisar/);
   write("resultado.json", result("diagrams", { review: "docs/revisao.md" }));
   ok("record", partial, path.join(temporary, "resultado.json"));
   assert.match(ok("next", partial), /Prototypa para revisar/);

@@ -14,8 +14,8 @@ $tools = @(
         Repository = 'https://github.com/PHnsilva/Draftus.git'
     }
     [pscustomobject]@{
-        Name = 'Nodiagramn'
-        Repository = 'https://github.com/PHnsilva/Nodiagramn.git'
+        Name = 'Nodiagranm'
+        Repository = 'https://github.com/PHnsilva/Nodiagranm.git'
     }
 )
 
@@ -109,21 +109,21 @@ foreach ($tool in $tools) {
     }
 }
 
-$diagramTool = Join-Path $toolsRoot 'Nodiagramn'
+$diagramTool = Join-Path $toolsRoot 'Nodiagranm'
 $packageJson = Join-Path $diagramTool 'package.json'
-if ((Test-Path -LiteralPath $packageJson -PathType Leaf) -and ($successfulTools -contains 'Nodiagramn')) {
+if ((Test-Path -LiteralPath $packageJson -PathType Leaf) -and ($successfulTools -contains 'Nodiagranm')) {
     $nodeCommand = Get-Command node -ErrorAction SilentlyContinue
     $nodeReady = $false
     if (-not $nodeCommand) {
-        $failures.Add('Nodiagramn: node não foi encontrado. Instale Node.js 24 ou superior e rode o instalador novamente.')
+        $failures.Add('Nodiagranm: node não foi encontrado. Instale Node.js 24 ou superior e rode o instalador novamente.')
     }
     else {
         $nodeVersionOutput = & $nodeCommand.Source --version
         if ($LASTEXITCODE -ne 0 -or $nodeVersionOutput -notmatch '^v?(\d+)\.') {
-            $failures.Add('Nodiagramn: não foi possível identificar a versão do Node.js instalado.')
+            $failures.Add('Nodiagranm: não foi possível identificar a versão do Node.js instalado.')
         }
         elseif ([int]$Matches[1] -lt 24) {
-            $failures.Add("Nodiagramn: Node.js $nodeVersionOutput encontrado; a versão 24 ou superior é necessária.")
+            $failures.Add("Nodiagranm: Node.js $nodeVersionOutput encontrado; a versão 24 ou superior é necessária.")
         }
         else {
             $nodeReady = $true
@@ -132,16 +132,16 @@ if ((Test-Path -LiteralPath $packageJson -PathType Leaf) -and ($successfulTools 
 
     $npmCommand = Get-Command npm.cmd -ErrorAction SilentlyContinue
     if (-not $npmCommand) {
-        $failures.Add('Nodiagramn: npm.cmd não foi encontrado. Instale Node.js 24 ou superior e rode o instalador novamente.')
+        $failures.Add('Nodiagranm: npm.cmd não foi encontrado. Instale Node.js 24 ou superior e rode o instalador novamente.')
     }
     elseif (-not $nodeReady) {
-        Write-Host 'Dependências de Nodiagramn não foram preparadas porque Node.js 24 ou superior não está disponível.'
+        Write-Host 'Dependências de Nodiagranm não foram preparadas porque Node.js 24 ou superior não está disponível.'
     }
     else {
-        Write-Host 'Preparando dependências de Nodiagramn...'
+        Write-Host 'Preparando dependências de Nodiagranm...'
         npm.cmd --prefix $diagramTool ci --ignore-scripts
         if ($LASTEXITCODE -ne 0) {
-            $failures.Add('Nodiagramn: npm ci falhou.')
+            $failures.Add('Nodiagranm: npm ci falhou.')
         }
     }
 }

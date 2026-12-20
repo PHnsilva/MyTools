@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Oferecer uma central local para instalar, escolher e coordenar Dodocx, Nodiagramn, Draftus e Prototypa. Cada ferramenta mantém seu repositório, código, licença e instruções próprios.
+Oferecer uma central local para instalar, escolher e coordenar Dodocx, Nodiagranm, Draftus e Prototypa. Cada ferramenta mantém seu repositório, código, licença e instruções próprios.
 
 ## Casos de uso
 
@@ -14,7 +14,7 @@ Oferecer uma central local para instalar, escolher e coordenar Dodocx, Nodiagram
 
 ## Regras e requisitos
 
-- A sequência completa segue Dodocx, Nodiagramn, Draftus e Prototypa. Uma rota pode omitir etapas.
+- A sequência completa segue Dodocx, Nodiagranm, Draftus e Prototypa. Uma rota pode omitir etapas.
 - A entrada independente aceita arquivos existentes. Uma passagem estruturada é opcional nesse caso.
 - O Dodocx produz documentação e passagem quando há etapas seguintes. Os dados devem preservar fontes e dúvidas.
 - Revisões registram achados em arquivo separado. Alterar originais exige autorização específica.
@@ -24,7 +24,7 @@ Oferecer uma central local para instalar, escolher e coordenar Dodocx, Nodiagram
 
 ## Ambiente e custos
 
-Windows, PowerShell, Git e Node.js 24 ou superior. O npm prepara as dependências publicadas do Nodiagramn com scripts de instalação desativados. Clonar e atualizar exige conexão. A interface e a CLI locais não provisionam serviços ou chamadas pagas.
+Windows, PowerShell, Git e Node.js 24 ou superior. O npm prepara as dependências publicadas do Nodiagranm com scripts de instalação desativados. Clonar e atualizar exige conexão. A interface e a CLI locais não provisionam serviços ou chamadas pagas.
 
 ## Aceite
 

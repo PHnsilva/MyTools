@@ -193,14 +193,14 @@
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="7" height="7" rx="1.5"/><rect x="13.5" y="4" width="7" height="7" rx="1.5"/><rect x="3.5" y="14" width="7" height="7" rx="1.5"/><path d="M15 17.5h5M17.5 15v5"/></svg>'
       },
       {
-        id: "nodiagramn",
-        name: "Nodiagramn",
+        id: "nodiagranm",
+        name: "Nodiagranm",
         kind: "Diagramas C4 e UML",
         availability: "Implementação disponível em main",
         publishedOnDefaultBranch: true,
         description: "Gera C4 e UML em PNG e edita diagramas com catálogo offline de tecnologias.",
-        repo: "https://github.com/PHnsilva/Nodiagramn",
-        folder: "Nodiagramn",
+        repo: "https://github.com/PHnsilva/Nodiagranm",
+        folder: "Nodiagranm",
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-2h12v2M18 14v-2"/></svg>'
       }
     ];
@@ -227,6 +227,7 @@
     });
 
     try { selectedId = localStorage.getItem(storageKey); } catch (_) { /* A seleção continua funcionando nesta aba. */ }
+    if (selectedId === "nodiagramn") selectedId = "nodiagranm";
     if (!tools.some((tool) => tool.id === selectedId)) selectedId = null;
 
     function render() {

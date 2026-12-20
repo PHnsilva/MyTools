@@ -96,10 +96,10 @@
       "status": "pendente"
     },
     {
-      "id": "nodiagramn",
+      "id": "nodiagranm",
       "parent": "toolfolders",
       "kind": "system",
-      "name": "Nodiagramn",
+      "name": "Nodiagranm",
       "responsibility": "CLI em main para C4, UML e edição de diagramas.",
       "technology": "Node.js 24+ · v0.2.0",
       "status": "publicado"
@@ -155,7 +155,7 @@
     },
     {
       "from": "installer",
-      "to": "nodiagramn",
+      "to": "nodiagranm",
       "label": "npm ci --ignore-scripts se package.json existir"
     }
   ]
