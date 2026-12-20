@@ -14,6 +14,8 @@ Em 20/12/2026, uma sequência local com o projeto sintético Acervo local percor
 
 A execução usou Node.js 24.22.3. As adaptações das quatro ferramentas estavam em cópias locais das branches de desenvolvimento.
 
+O PNG de arquitetura foi regenerado com a revisão local `83f2bb8` do Nodiagramn, que atualiza a marca nos rodapés. A passagem conjunta acima usou `f758140`.
+
 ## Resultados
 
 - Dodocx gerou dois documentos e uma passagem com três fontes, dois requisitos e uma dúvida registrada.
