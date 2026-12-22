@@ -33,6 +33,16 @@ Em `route`, `mode` aceita `single` ou `sequence`. `stages` contém as etapas esc
 
 Cada etapa fica `pending`, `blocked` ou `completed`. Uma pendência registra `reason`. Um resultado concluído registra `outputs`, `validation` e `verification`. A CLI acrescenta hashes SHA-256 das saídas ao registrar o resultado. O histórico `events` preserva registros de conclusão, pendência e reabertura.
 
+O retorno aplicado pelo Dodocx pode ser registrado com `refresh-docs` após
+conferir o recibo local de `sync --apply --json`. O evento
+`docs-synchronized` preserva os hashes anteriores e novos das alterações,
+além do caminho e hash do recibo. A CLI compara os arquivos atuais e os hashes
+registrados antes de atualizar a documentação no fluxo. A origem do recibo
+deve ser confirmada pelo responsável.
+Arquivos Markdown existentes fora das saídas registradas podem ser indicados
+com `--include`. O histórico registra essa indicação, sem hash anterior
+verificado pelo MyTools.
+
 ## Passagem estruturada
 
 O [exemplo de passagem](../examples/fluxo/passagem.json) mostra todos os campos. A passagem é exigida quando o Dodocx cria documentação para etapas posteriores da rota. Para uso independente ou entrada em outra etapa, ela é opcional.
@@ -76,3 +86,16 @@ O agente grava um JSON separado. O exemplo representa uma saída de documentaç�
 Para uma revisão, preserve os originais. Alterações nos arquivos examinados exigem autorização específica. O resultado pode incluir outras saídas da própria ferramenta quando pertinentes.
 
 Os caminhos devem apontar para arquivos existentes e não vazios. Para modelos com vários arquivos, indique o arquivo de entrada e documente os demais no resultado da ferramenta. A CLI confere a existência, o formato básico de JSON e PNG quando aplicável, o contrato de passagem e os hashes registrados. Ela não valida a semântica de diagramas, planos ou protótipos. Registre em `validation` a verificação nativa e suas limitações.
+
+Para `work-plan`, a CLI aceita uma configuração ou plano compilado do Draftus
+com `version: 1` e `issues`, ou o envelope `draftus-work-plan` v1 com
+`project`, `revision` e `config`. Confere chaves, títulos e referências de
+dependência. Apenas o envelope identifica o projeto. A validação nativa do
+Draftus continua necessária para verificar o plano completo.
+
+Quando houver `work-result`, registre também o plano correspondente. O
+resultado aplicado `draftus-work-result` v1 deve referenciar o caminho e o
+hash do plano, identificar o Project e incluir um link por issue do repositório
+selecionado. O hash usa o JSON do plano serializado sem espaços adicionais,
+como no Draftus. Pendências informadas impedem concluir a etapa até a revisão.
+Os links são conferidos estruturalmente, sem consulta ao GitHub.

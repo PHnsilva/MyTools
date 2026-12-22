@@ -246,6 +246,75 @@
     updated.events.push({ at: now(), action: "completed", stage: next.id, verification: "declared" });
     return validateFlow(updated);
   }
+  function refreshDocs(flow, receipt, receiptPath, receiptSha256, additionalDocuments = []) {
+    validateFlow(flow);
+    const stage = flow.stages.find((item) => item.id === "docs");
+    if (!stage || stage.status !== "completed" || stage.verification !== "files-checked" ||
+        stageAction(flow.route, "docs") !== "create") {
+      fail("A atualização exige uma etapa de criação de documentos conferida pela CLI.");
+    }
+    object(receipt, "Recibo do Dodocx");
+    if (receipt.version !== 1 || receipt.projectId !== flow.project.id || receipt.applied !== true ||
+        !Array.isArray(receipt.conflicts) || receipt.conflicts.length) {
+      fail("O recibo deve indicar uma atualização aplicada sem conflitos ao mesmo projeto.");
+    }
+    const hash = (value) => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+    if (!hash(receiptSha256)) fail("Hash do recibo inválido.");
+    const name = relativePath(receiptPath, "Recibo");
+    const changes = array(receipt.changes, "Alterações");
+    const seen = new Set();
+    const documents = new Map(stage.outputs.filter((output) => output.kind === "documentation")
+      .map((output) => [relativePath(output.path).toLowerCase(), relativePath(output.path)]));
+    const otherPaths = new Set(flow.stages.flatMap((item) => item.outputs
+      .filter((output) => item.id !== "docs" || output.kind !== "documentation")
+      .map((output) => relativePath(output.path).toLowerCase())));
+    const included = new Map();
+    for (const file of array(additionalDocuments, "Documentos adicionais")) {
+      const key = relativePath(file, "Documento adicional").toLowerCase();
+      if (!key.endsWith(".md") || documents.has(key) || otherPaths.has(key) || included.has(key)) {
+        fail("Documento adicional inválido ou já registrado " + file + ".");
+      }
+      included.set(key, relativePath(file));
+    }
+    const normalized = changes.map((change) => {
+      object(change, "Alteração");
+      const path = relativePath(change.path, "Arquivo atualizado");
+      const key = path.toLowerCase();
+      if (seen.has(key) || key === name.toLowerCase() || otherPaths.has(key)) fail("Caminho repetido ou pertencente a outra etapa " + path + ".");
+      seen.add(key);
+      if (!hash(change.beforeSha256) || !hash(change.afterSha256) || change.beforeSha256 === change.afterSha256) {
+        fail("Hashes de alteração inválidos " + path + ".");
+      }
+      return { path, beforeSha256: change.beforeSha256, afterSha256: change.afterSha256 };
+    });
+    if (flow.events.some((event) => event.action === "docs-synchronized" && event.receiptSha256 === receiptSha256)) {
+      return copy(flow);
+    }
+    const changed = new Set(normalized.map((change) => change.path.toLowerCase()));
+    for (const file of included.keys()) if (!changed.has(file)) fail("Documento adicional ausente do recibo " + file + ".");
+    for (const change of normalized) {
+      const key = change.path.toLowerCase();
+      const tracked = documents.get(key);
+      if (tracked) {
+        if (stage.fingerprints[tracked] !== change.beforeSha256) fail("A versão anterior não corresponde ao registro " + change.path + ".");
+      } else {
+        const markdown = key.replace(/\.(pdf|docx|html|txt)$/i, ".md");
+        if (!included.has(key) && (markdown === key || (!documents.has(markdown) && !included.has(markdown)) || !changed.has(markdown))) {
+          fail("O recibo contém um arquivo fora da documentação registrada " + change.path + ".");
+        }
+      }
+    }
+    if (!normalized.length) return copy(flow);
+    const updated = copy(flow);
+    const target = updated.stages.find((item) => item.id === "docs");
+    for (const change of normalized) {
+      const tracked = documents.get(change.path.toLowerCase());
+      if (tracked) target.fingerprints[tracked] = change.afterSha256;
+    }
+    updated.events.push({ at: now(), action: "docs-synchronized", receipt: name, receiptSha256, changes: normalized,
+      ...(included.size ? { additionalDocuments: [...included.values()] } : {}) });
+    return validateFlow(updated);
+  }
   function blockStage(flow, id, reason) {
     const next = nextStage(flow);
     if (!next || next.id !== id) fail("Registre uma pendência somente na próxima etapa.");
@@ -268,6 +337,80 @@
     return validateFlow(updated);
   }
 
+  function validateWorkPlan(plan, project) {
+    object(plan, "Plano de trabalho");
+    if (plan.kind !== undefined) {
+      if (plan.kind !== "draftus-work-plan" || plan.version !== 1) fail("Formato de plano Draftus não suportado.");
+      object(plan.project, "Projeto do plano");
+      identifier(plan.project.id, "ID do projeto do plano");
+      if (project && plan.project.id !== project.id) fail("O projeto do plano não corresponde ao fluxo.");
+      text(plan.revision, "Revisão do plano");
+    }
+    const config = plan.kind === "draftus-work-plan" ? object(plan.config, "Configuração do plano") : plan;
+    if (config.version !== 1) fail("Versão do plano de trabalho não suportada.");
+    const keys = new Set();
+    const issues = array(config.issues, "Issues do plano");
+    for (const issue of issues) {
+      object(issue, "Issue do plano");
+      const key = identifier(issue.key, "Chave da issue");
+      if (keys.has(key)) fail("Chave de issue repetida " + key + ".");
+      keys.add(key);
+      text(issue.title, "Título da issue");
+    }
+    for (const issue of issues) {
+      for (const dependency of strings(issue.dependsOn || [], "Dependências da issue")) {
+        if (!keys.has(dependency)) fail("Dependência de issue inexistente " + dependency + ".");
+      }
+    }
+    return plan;
+  }
+  function validateWorkResult(result, plan, planPath, planHash) {
+    validateWorkPlan(plan);
+    object(result, "Resultado do Draftus");
+    const config = plan.kind === "draftus-work-plan" ? plan.config : plan;
+    if (result.version !== 1 || result.kind !== "draftus-work-result" || result.mode !== "applied") {
+      fail("Resultado aplicado do Draftus v1 esperado.");
+    }
+    object(result.plan, "Referência do plano");
+    if (relativePath(result.plan.path) !== relativePath(planPath) || result.plan.sha256 !== planHash ||
+        result.namespace !== config.namespace) fail("O resultado não corresponde ao plano registrado.");
+    if (!Array.isArray(result.pending) || result.requiresReview !== false || result.pending.length) {
+      fail("O Draftus informa pendências. Revise-as antes de concluir o planejamento.");
+    }
+    const owner = text(config.target?.owner, "Owner do plano");
+    const ownerType = config.target?.ownerType;
+    const projectUrl = typeof result.project === "string" &&
+      /^https:\/\/github\.com\/(users|orgs)\/([A-Za-z0-9_.-]+)\/projects\/([1-9]\d*)$/i.exec(result.project);
+    if (!["user", "organization"].includes(ownerType) || !projectUrl || projectUrl[2].toLowerCase() !== owner.toLowerCase() ||
+        projectUrl[1].toLowerCase() !== (ownerType === "user" ? "users" : "orgs") ||
+        config.target.projectNumber && Number(projectUrl[3]) !== config.target.projectNumber) {
+      fail("Endereço do Project inválido ou divergente.");
+    }
+    object(result.issues, "Links das issues");
+    object(result.bindings, "Identidades das issues");
+    const repositories = array(config.target?.repositories, "Repositórios do plano", 1).map((name) => text(name, "Repositório").toLowerCase());
+    const expected = new Map(config.issues.map((issue) => [issue.key, issue]));
+    const urls = new Set(), nodeIds = new Set();
+    if (Object.keys(result.bindings).length !== expected.size) fail("Identidades de issues incompletas.");
+    for (const [key, url] of Object.entries(result.issues)) {
+      const match = typeof url === "string" && /^https:\/\/github\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)\/issues\/[1-9]\d*$/i.exec(url);
+      const issue = expected.get(key), binding = result.bindings[key];
+      const repository = issue && (issue.repo || config.target.repositories[0]);
+      if (!issue || !match || typeof repository !== "string" || !repositories.includes(match[1].toLowerCase()) ||
+          match[1].toLowerCase() !== repository.toLowerCase() || !binding ||
+          typeof binding.nodeId !== "string" || !binding.nodeId || nodeIds.has(binding.nodeId) ||
+          !Number.isSafeInteger(binding.number) || typeof binding.repo !== "string" ||
+          binding.repo.toLowerCase() !== repository.toLowerCase() || binding.url !== url ||
+          !url.toLowerCase().endsWith("/issues/" + binding.number) || urls.has(url.toLowerCase())) {
+        fail("Link de issue inválido ou divergente " + key + ".");
+      }
+      urls.add(url.toLowerCase());
+      nodeIds.add(binding.nodeId);
+      expected.delete(key);
+    }
+    if (expected.size) fail("O resultado não contém links para todas as issues do plano.");
+    return result;
+  }
   function validateHandoff(handoff, project) {
     object(handoff, "Arquivo de passagem");
     if (handoff.version !== 1) fail("Versão do arquivo de passagem não suportada.");
@@ -354,11 +497,12 @@
     const contract = absolutePath(locations.contract, "Contrato");
     const cliRoot = absolutePath(locations.cliRoot, "Pasta do MyTools");
     const flowFile = absolutePath(locations.flowFile, "Arquivo do fluxo");
+    const toolPath = locations.toolPaths?.[next.tool]
+      ? absolutePath(locations.toolPaths[next.tool], "Pasta de " + next.tool)
+      : join(toolsRoot, next.tool);
     const lines = [
       "Use " + next.tool + " para " + ACTION_LABELS[next.action] + " no projeto " + flow.project.name + ".",
-      "Ferramenta local " + (locations.toolPaths?.[next.tool]
-        ? absolutePath(locations.toolPaths[next.tool], "Pasta de " + next.tool)
-        : join(toolsRoot, next.tool)) + ". Leia o README e as instruções desse repositório. Se a implementação estiver ausente, registre a pendência.",
+      "Ferramenta local " + toolPath + ". Leia o README e as instruções desse repositório. Se a implementação estiver ausente, registre a pendência.",
       "Fluxo " + flowFile + ". Projeto " + flow.project.id + ".",
       "Pasta do projeto " + projectRoot + ".",
       "Arquivo principal " + join(projectRoot, flow.request.scope) + ".",
@@ -391,6 +535,21 @@
     if (next.status === "blocked") lines.push("Pendência registrada " + next.reason + ".");
     const resultFile = join(projectRoot, "mytools-result-" + next.id + ".json");
     const quote = (value) => "'" + value.replace(/'/g, "''") + "'";
+    if (next.id === "planning" && next.action === "organize" && handoffPath) {
+      const cli = "node " + quote(join(toolPath, "bin/ghpo.js"));
+      const plan = quote(join(projectRoot, "draftus-plano.json"));
+      const applied = quote(join(projectRoot, "draftus-resultado.json"));
+      lines.push("Confirme o repositório, o tipo do owner e a conta GitHub. Substitua os campos entre < > nos comandos.");
+      lines.push(cli + " handoff-preview " + quote(join(projectRoot, handoffPath)) + " --out " + plan +
+        " --repo <OWNER/REPO> --owner-type <user-ou-organization> --project-root " + quote(projectRoot));
+      lines.push(cli + " organize " + plan + " --account <CONTA>");
+      lines.push("Confira a prévia. Somente após autorização específica para o alvo, aplique e registre o resultado.");
+      lines.push(cli + " organize " + plan + " --account <CONTA> --yes --work-result " + applied +
+        " --stage-result " + quote(resultFile) + " --project-root " + quote(projectRoot));
+      lines.push("Use caminhos novos se as saídas já existirem. Confira as pendências do Draftus antes de registrar.");
+      lines.push("node " + quote(join(cliRoot, "fluxo-cli.cjs")) + " record " + quote(flowFile) + " " + quote(resultFile));
+      return lines.join("\n");
+    }
     const example = {
       stage: next.id,
       outputs: next.outputs.map((kind) => ({ kind, path: "caminho/arquivo" })),
@@ -403,5 +562,5 @@
     return lines.join("\n");
   }
 
-  return { STAGES, ACTIONS, ACTION_LABELS, OPTIONAL, createFlow, validateFlow, validateHandoff, nextStage, recordStage, blockStage, resetStage, buildInstruction, relativePath, absolutePath, validateToolConfig };
+  return { STAGES, ACTIONS, ACTION_LABELS, OPTIONAL, createFlow, validateFlow, validateHandoff, validateWorkPlan, validateWorkResult, nextStage, recordStage, refreshDocs, blockStage, resetStage, buildInstruction, relativePath, absolutePath, validateToolConfig };
 });

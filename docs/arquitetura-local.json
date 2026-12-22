@@ -48,7 +48,7 @@
       "parent": "computer",
       "kind": "container",
       "name": "Fluxo MyTools",
-      "responsibility": "Organiza etapas, ações e referências. Prepara a próxima instrução.",
+      "responsibility": "Organiza etapas, prepara instruções e registra retornos documentais.",
       "technology": "HTML, JavaScript e CLI Node.js"
     },
     {
@@ -141,7 +141,7 @@
     {
       "from": "flow",
       "to": "projectfiles",
-      "label": "Confere arquivos e registra referências"
+      "label": "Confere arquivos e recibos"
     },
     {
       "from": "user",
