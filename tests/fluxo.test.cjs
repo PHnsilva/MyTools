@@ -292,3 +292,25 @@ test("retorno aceita apenas acompanhamentos de Markdown registrado", () => withP
   ] });
   assert.match(fail("refresh-docs", flow, "invalido.json"), /fora da documentação/);
 }));
+
+test("retorno inclui README existente somente quando indicado", () => withProject(({ temporary, write, flow, ok, fail }) => {
+  const sha = (value) => createHash("sha256").update(value).digest("hex");
+  ok("init", flow, "agenda", "Agenda", "docs/escopo.md", "--document", "Especificação", "--mode", "single", "--entry", "docs");
+  write("docs/spec.md", "Documento");
+  write("resultado.json", result("docs", { documentation: "docs/spec.md" }));
+  ok("record", flow, path.join(temporary, "resultado.json"));
+  write("README.md", "README atualizado");
+  write("README.pdf", "PDF atualizado");
+  write("recibo.json", { version: 1, projectId: "agenda", applied: true, conflicts: [], changes: [
+    { path: "README.md", beforeSha256: sha("README anterior"), afterSha256: sha("README atualizado") },
+    { path: "README.pdf", beforeSha256: sha("PDF anterior"), afterSha256: sha("PDF atualizado") }
+  ] });
+  assert.match(fail("refresh-docs", flow, "recibo.json"), /fora da documentação/);
+  fail("refresh-docs", flow, "recibo.json", "--include", "README.pdf");
+  fail("refresh-docs", flow, "recibo.json", "--include", "README.md", "--include", "README.md");
+  fail("refresh-docs", flow, "recibo.json", "--include", "docs/spec.md");
+  ok("refresh-docs", flow, "recibo.json", "--include", "README.md");
+  ok("check", flow);
+  const state = JSON.parse(fs.readFileSync(flow, "utf8"));
+  assert.deepEqual(state.events.at(-1).additionalDocuments, ["README.md"]);
+}));

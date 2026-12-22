@@ -246,7 +246,7 @@
     updated.events.push({ at: now(), action: "completed", stage: next.id, verification: "declared" });
     return validateFlow(updated);
   }
-  function refreshDocs(flow, receipt, receiptPath, receiptSha256) {
+  function refreshDocs(flow, receipt, receiptPath, receiptSha256, additionalDocuments = []) {
     validateFlow(flow);
     const stage = flow.stages.find((item) => item.id === "docs");
     if (!stage || stage.status !== "completed" || stage.verification !== "files-checked" ||
@@ -265,8 +265,17 @@
     const seen = new Set();
     const documents = new Map(stage.outputs.filter((output) => output.kind === "documentation")
       .map((output) => [relativePath(output.path).toLowerCase(), relativePath(output.path)]));
-    const otherPaths = new Set(flow.stages.filter((item) => item.id !== "docs")
-      .flatMap((item) => item.outputs.map((output) => relativePath(output.path).toLowerCase())));
+    const otherPaths = new Set(flow.stages.flatMap((item) => item.outputs
+      .filter((output) => item.id !== "docs" || output.kind !== "documentation")
+      .map((output) => relativePath(output.path).toLowerCase())));
+    const included = new Map();
+    for (const file of array(additionalDocuments, "Documentos adicionais")) {
+      const key = relativePath(file, "Documento adicional").toLowerCase();
+      if (!key.endsWith(".md") || documents.has(key) || otherPaths.has(key) || included.has(key)) {
+        fail("Documento adicional inválido ou já registrado " + file + ".");
+      }
+      included.set(key, relativePath(file));
+    }
     const normalized = changes.map((change) => {
       object(change, "Alteração");
       const path = relativePath(change.path, "Arquivo atualizado");
@@ -282,6 +291,7 @@
       return copy(flow);
     }
     const changed = new Set(normalized.map((change) => change.path.toLowerCase()));
+    for (const file of included.keys()) if (!changed.has(file)) fail("Documento adicional ausente do recibo " + file + ".");
     for (const change of normalized) {
       const key = change.path.toLowerCase();
       const tracked = documents.get(key);
@@ -289,7 +299,7 @@
         if (stage.fingerprints[tracked] !== change.beforeSha256) fail("A versão anterior não corresponde ao registro " + change.path + ".");
       } else {
         const markdown = key.replace(/\.(pdf|docx|html|txt)$/i, ".md");
-        if (markdown === key || !documents.has(markdown) || !changed.has(markdown)) {
+        if (!included.has(key) && (markdown === key || (!documents.has(markdown) && !included.has(markdown)) || !changed.has(markdown))) {
           fail("O recibo contém um arquivo fora da documentação registrada " + change.path + ".");
         }
       }
@@ -301,7 +311,8 @@
       const tracked = documents.get(change.path.toLowerCase());
       if (tracked) target.fingerprints[tracked] = change.afterSha256;
     }
-    updated.events.push({ at: now(), action: "docs-synchronized", receipt: name, receiptSha256, changes: normalized });
+    updated.events.push({ at: now(), action: "docs-synchronized", receipt: name, receiptSha256, changes: normalized,
+      ...(included.size ? { additionalDocuments: [...included.values()] } : {}) });
     return validateFlow(updated);
   }
   function blockStage(flow, id, reason) {

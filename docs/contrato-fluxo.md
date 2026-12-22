@@ -39,6 +39,9 @@ conferir o recibo local de `sync --apply --json`. O evento
 além do caminho e hash do recibo. A CLI compara os arquivos atuais e os hashes
 registrados antes de atualizar a documentação no fluxo. A origem do recibo
 deve ser confirmada pelo responsável.
+Arquivos Markdown existentes fora das saídas registradas podem ser indicados
+com `--include`. O histórico registra essa indicação, sem hash anterior
+verificado pelo MyTools.
 
 ## Passagem estruturada
 

@@ -106,8 +106,16 @@ um recibo aplicado sem conflitos e do mesmo projeto. Confere os hashes
 anteriores dos documentos registrados e os hashes atuais de todos os arquivos
 alterados. A atualização mantém as etapas posteriores e registra o recibo e as
 alterações no histórico. Arquivos acompanhantes não registrados são aceitos
-somente quando correspondem a um Markdown registrado e alterado no mesmo
-recibo. Seus hashes anteriores são declarados pelo Dodocx.
+somente quando correspondem a um Markdown registrado ou indicado e alterado
+no mesmo recibo. Seus hashes anteriores são declarados pelo Dodocx.
+
+Para incluir um README ou outro Markdown existente que não foi registrado
+na etapa, indique-o explicitamente. Seu hash anterior também é declarado pelo
+Dodocx. A CLI confere o arquivo atual e registra a indicação no histórico.
+
+~~~powershell
+node "$mytools\fluxo-cli.cjs" refresh-docs $fluxo 'dodocx-sync.json' --include 'README.md'
+~~~
 
 O recibo é um arquivo local e não comprova sua origem. Confira que ele veio
 da operação aprovada. Alterações fora do recibo continuam exigindo revisão e,

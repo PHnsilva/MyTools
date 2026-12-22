@@ -16,7 +16,7 @@ const usage = [
   "    [--input <arquivo relativo>] [...] [--handoff <arquivo relativo>]",
   "  node fluxo-cli.cjs status|check|next <fluxo.json>",
   "  node fluxo-cli.cjs record <fluxo.json> <resultado.json>",
-  "  node fluxo-cli.cjs refresh-docs <fluxo.json> <recibo-relativo.json>",
+  "  node fluxo-cli.cjs refresh-docs <fluxo.json> <recibo-relativo.json> [--include <documento.md> ...]",
   "  node fluxo-cli.cjs block <fluxo.json> <etapa> <motivo>",
   "  node fluxo-cli.cjs reset <fluxo.json> <etapa> <motivo>"
 ].join("\n");
@@ -173,11 +173,16 @@ function main(args) {
     updated.events.at(-1).verification = "files-checked";
     verifyFiles(updated, root);
   } else if (command === "refresh-docs") {
-    if (rest.length !== 1) throw new Error(usage);
+    if (!rest.length || rest.length % 2 !== 1) throw new Error(usage);
+    const additional = [];
+    for (let i = 1; i < rest.length; i += 2) {
+      if (rest[i] !== "--include" || !rest[i + 1]) throw new Error(usage);
+      additional.push(rest[i + 1]);
+    }
     const receiptPath = flowCore.relativePath(rest[0], "Recibo");
     const receiptFile = fileInProject(root, receiptPath);
     const receipt = readJson(receiptFile);
-    updated = flowCore.refreshDocs(flow, receipt, receiptPath, fingerprint(receiptFile));
+    updated = flowCore.refreshDocs(flow, receipt, receiptPath, fingerprint(receiptFile), additional);
     for (const change of receipt.changes) {
       if (fingerprint(fileInProject(root, change.path)) !== change.afterSha256) {
         throw new Error("O arquivo não corresponde à versão aplicada no recibo " + change.path + ".");
