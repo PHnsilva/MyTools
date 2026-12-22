@@ -92,3 +92,10 @@ com `version: 1` e `issues`, ou o envelope `draftus-work-plan` v1 com
 `project`, `revision` e `config`. Confere chaves, títulos e referências de
 dependência. Apenas o envelope identifica o projeto. A validação nativa do
 Draftus continua necessária para verificar o plano completo.
+
+Quando houver `work-result`, registre também o plano correspondente. O
+resultado aplicado `draftus-work-result` v1 deve referenciar o caminho e o
+hash do plano, identificar o Project e incluir um link por issue do repositório
+selecionado. O hash usa o JSON do plano serializado sem espaços adicionais,
+como no Draftus. Pendências informadas impedem concluir a etapa até a revisão.
+Os links são conferidos estruturalmente, sem consulta ao GitHub.

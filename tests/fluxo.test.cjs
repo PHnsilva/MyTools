@@ -109,6 +109,35 @@ test("plano aceita configuração e envelope Draftus e confere referências", ()
   assert.throws(() => core.validateWorkPlan({ ...config, issues: [{ key: "parte", title: "Parte", dependsOn: ["ausente"] }] }, project), /inexistente/);
 });
 
+test("resultado aplicado do Draftus corresponde ao plano e ao repositório", () => {
+  const plan = { version: 1, namespace: "agenda", target: { owner: "octocat", ownerType: "user", repositories: ["octocat/agenda"] },
+    issues: [{ key: "base", title: "Base" }, { key: "parte", title: "Parte", dependsOn: ["base"] }] };
+  const hash = "a".repeat(64);
+  const result = { version: 1, kind: "draftus-work-result", mode: "applied", namespace: "agenda",
+    plan: { path: "plano.json", sha256: hash }, project: "https://github.com/users/octocat/projects/1",
+    issues: { base: "https://github.com/octocat/agenda/issues/1", parte: "https://github.com/octocat/agenda/issues/2" },
+    bindings: {
+      base: { repo: "octocat/agenda", number: 1, nodeId: "I_1", url: "https://github.com/octocat/agenda/issues/1" },
+      parte: { repo: "octocat/agenda", number: 2, nodeId: "I_2", url: "https://github.com/octocat/agenda/issues/2" }
+    },
+    pending: [], requiresReview: false };
+  assert.equal(core.validateWorkResult(result, plan, "plano.json", hash), result);
+  for (const change of [
+    (r) => { r.plan.sha256 = "b".repeat(64); },
+    (r) => { r.plan.path = "outro.json"; },
+    (r) => { r.namespace = "outro"; },
+    (r) => { r.issues.base = "https://github.com/outro/agenda/issues/1"; },
+    (r) => { r.issues.parte = r.issues.base; },
+    (r) => { r.bindings.base.nodeId = ""; },
+    (r) => { delete r.issues.parte; },
+    (r) => { r.pending = ["Revisar view"]; r.requiresReview = true; }
+  ]) {
+    const invalid = copy(result);
+    change(invalid);
+    assert.throws(() => core.validateWorkResult(invalid, plan, "plano.json", hash));
+  }
+});
+
 test("instruções usam apenas a etapa e referências pertinentes", () => {
   const flow = core.createFlow(project, { scope: "docs/modelo.json", inputFiles: ["docs/contexto.md"] }, {
     mode: "single", entry: "diagrams", action: "review"
@@ -120,6 +149,18 @@ test("instruções usam apenas a etapa e referências pertinentes", () => {
   assert.doesNotMatch(prompt, /Dodocx|Draftus|Prototypa/);
   assert.match(prompt, /"stage":"diagrams"/);
   assert.throws(() => core.buildInstruction(flow, { ...locations, projectRoot: "relativo" }));
+});
+
+test("instrução de planejamento liga a passagem à prévia e à aplicação autorizada", () => {
+  let flow = core.createFlow(project, request, { mode: "sequence", entry: "docs", stages: ["docs", "planning"] });
+  flow = core.recordStage(flow, result("docs", { documentation: "docs/spec.md", handoff: "docs/passagem.json" }));
+  const prompt = core.buildInstruction(flow, locations);
+  assert.match(prompt, /handoff-preview/);
+  assert.match(prompt, /--work-result/);
+  assert.match(prompt, /--stage-result/);
+  assert.match(prompt, /Somente após autorização específica/);
+  assert.match(prompt, /docs\\passagem\.json/);
+  assert.doesNotMatch(prompt, /Prototypa/);
 });
 
 test("pastas locais podem apontar para cópias de trabalho específicas", () => {

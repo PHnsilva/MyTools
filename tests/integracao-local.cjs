@@ -63,14 +63,38 @@ async function main() {
       "-o", path.join(temporary, "diagramas", "consulta.json"), "--result", path.join(temporary, "mytools-result-diagrams.json"), "--root", temporary);
     my("record", flow, path.join(temporary, "mytools-result-diagrams.json"));
     run(entries.draftus, "handoff-preview", passage, "--out", path.join(temporary, "plano.json"),
-      "--review-out", path.join(temporary, "revisao.json"), "--repo", "exemplo/acervo", "--owner-type", "user",
+      "--review-out", path.join(temporary, "revisao.json"), "--repo", "octocat/acervo", "--owner-type", "user",
       "--result", path.join(temporary, "mytools-result-planning.json"), "--project-root", temporary);
-    my("record", flow, path.join(temporary, "mytools-result-planning.json"));
+    const loadDraftus = (file) => import(pathToFileURL(path.join(tools.draftus, file)).href);
+    const [{ compile }, { sync: applyDraftus, emptyJournal }, { FakeGitHub }] = await Promise.all([
+      loadDraftus("src/core.js"), loadDraftus("src/sync.js"), loadDraftus("test/fake-github.js")
+    ]);
+    const plan = compile(read("plano.json"));
+    const api = new FakeGitHub(plan);
+    const journal = emptyJournal(plan, "octocat");
+    const draftusPreview = await applyDraftus(plan, api, { account: "octocat", journal: structuredClone(journal) });
+    assert.equal(draftusPreview.mode, "preview");
+    assert.equal(api.writes.length, 0);
+    const applied = await applyDraftus(plan, api, { account: "octocat", apply: true, journal, save: async () => {} });
+    assert.equal(applied.mode, "applied");
+    assert.deepEqual(applied.pending, []);
+    assert.ok(Object.keys(applied.issues).length > 0);
+    const writes = api.writes.length;
+    await applyDraftus(plan, api, { account: "octocat", apply: true, journal, save: async () => {} });
+    assert.equal(api.writes.length, writes);
+    const { prepareWorkResult, saveWorkResult } = await loadDraftus("src/work-result.js");
+    const appliedStage = path.join(temporary, "mytools-result-planning-applied.json");
+    const resultPaths = await prepareWorkResult({
+      root: temporary, planPath: path.join(temporary, "plano.json"), journalPath: path.join(temporary, "journal.json"),
+      resultPath: path.join(temporary, "resultado-aplicado.json"), stagePath: appliedStage
+    });
+    await saveWorkResult(resultPaths, read("plano.json"), plan, applied, journal);
+    my("record", flow, appliedStage);
     const manifest = {
       version: 1, projectId: "acervo", targets: { diagrams: ["README.md", "especificacao.md"], planning: ["README.md", "especificacao.md"] },
       results: [
         { id: "DG-01", kind: "diagrams", title: "Consulta", revision: "r1", approval: "approved", sourceIds: ["SRC-01"], result: "mytools-result-diagrams.json" },
-        { id: "PL-01", kind: "planning", title: "Plano", revision: "r1", approval: "approved", sourceIds: ["SRC-01"], result: "mytools-result-planning.json" }
+        { id: "PL-01", kind: "planning", title: "Plano", revision: "r1", approval: "approved", sourceIds: ["SRC-01"], result: "mytools-result-planning-applied.json" }
       ]
     };
     write("manifesto.json", manifest);
@@ -81,13 +105,15 @@ async function main() {
     assert.equal(receipt.conflicts.length, 0);
     assert.ok(receipt.changes.length >= 2);
     assert.match(fs.readFileSync(path.join(temporary, "especificacao.md"), "utf8"), /Contexto fornecido pelo Nodiagramn/);
+    const readme = fs.readFileSync(path.join(temporary, "README.md"), "utf8");
+    for (const url of Object.values(applied.issues)) assert.ok(readme.includes(url));
     write("recibo.json", receipt);
     my("refresh-docs", flow, "recibo.json", "--include", "README.md");
     my("check", flow);
     assert.equal(sync("manifesto.json", true).changes.length, 0);
     const { workArtifacts } = await import(pathToFileURL(path.join(tools.draftus, "src", "work-artifacts.js")));
     const wrapped = workArtifacts(read("passagem.json"), {
-      target: { owner: "exemplo", ownerType: "user", repositories: ["exemplo/acervo"] }, reference: "passagem.json"
+      target: { owner: "octocat", ownerType: "user", repositories: ["octocat/acervo"] }, reference: "passagem.json"
     }).workPlan;
     core.validateWorkPlan(wrapped, { id: "acervo" });
     write("plano-novo.json", wrapped);

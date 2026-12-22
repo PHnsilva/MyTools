@@ -364,6 +364,53 @@
     }
     return plan;
   }
+  function validateWorkResult(result, plan, planPath, planHash) {
+    validateWorkPlan(plan);
+    object(result, "Resultado do Draftus");
+    const config = plan.kind === "draftus-work-plan" ? plan.config : plan;
+    if (result.version !== 1 || result.kind !== "draftus-work-result" || result.mode !== "applied") {
+      fail("Resultado aplicado do Draftus v1 esperado.");
+    }
+    object(result.plan, "Referência do plano");
+    if (relativePath(result.plan.path) !== relativePath(planPath) || result.plan.sha256 !== planHash ||
+        result.namespace !== config.namespace) fail("O resultado não corresponde ao plano registrado.");
+    if (!Array.isArray(result.pending) || result.requiresReview !== false || result.pending.length) {
+      fail("O Draftus informa pendências. Revise-as antes de concluir o planejamento.");
+    }
+    const owner = text(config.target?.owner, "Owner do plano");
+    const ownerType = config.target?.ownerType;
+    const projectUrl = typeof result.project === "string" &&
+      /^https:\/\/github\.com\/(users|orgs)\/([A-Za-z0-9_.-]+)\/projects\/([1-9]\d*)$/i.exec(result.project);
+    if (!["user", "organization"].includes(ownerType) || !projectUrl || projectUrl[2].toLowerCase() !== owner.toLowerCase() ||
+        projectUrl[1].toLowerCase() !== (ownerType === "user" ? "users" : "orgs") ||
+        config.target.projectNumber && Number(projectUrl[3]) !== config.target.projectNumber) {
+      fail("Endereço do Project inválido ou divergente.");
+    }
+    object(result.issues, "Links das issues");
+    object(result.bindings, "Identidades das issues");
+    const repositories = array(config.target?.repositories, "Repositórios do plano", 1).map((name) => text(name, "Repositório").toLowerCase());
+    const expected = new Map(config.issues.map((issue) => [issue.key, issue]));
+    const urls = new Set(), nodeIds = new Set();
+    if (Object.keys(result.bindings).length !== expected.size) fail("Identidades de issues incompletas.");
+    for (const [key, url] of Object.entries(result.issues)) {
+      const match = typeof url === "string" && /^https:\/\/github\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)\/issues\/[1-9]\d*$/i.exec(url);
+      const issue = expected.get(key), binding = result.bindings[key];
+      const repository = issue && (issue.repo || config.target.repositories[0]);
+      if (!issue || !match || typeof repository !== "string" || !repositories.includes(match[1].toLowerCase()) ||
+          match[1].toLowerCase() !== repository.toLowerCase() || !binding ||
+          typeof binding.nodeId !== "string" || !binding.nodeId || nodeIds.has(binding.nodeId) ||
+          !Number.isSafeInteger(binding.number) || typeof binding.repo !== "string" ||
+          binding.repo.toLowerCase() !== repository.toLowerCase() || binding.url !== url ||
+          !url.toLowerCase().endsWith("/issues/" + binding.number) || urls.has(url.toLowerCase())) {
+        fail("Link de issue inválido ou divergente " + key + ".");
+      }
+      urls.add(url.toLowerCase());
+      nodeIds.add(binding.nodeId);
+      expected.delete(key);
+    }
+    if (expected.size) fail("O resultado não contém links para todas as issues do plano.");
+    return result;
+  }
   function validateHandoff(handoff, project) {
     object(handoff, "Arquivo de passagem");
     if (handoff.version !== 1) fail("Versão do arquivo de passagem não suportada.");
@@ -450,11 +497,12 @@
     const contract = absolutePath(locations.contract, "Contrato");
     const cliRoot = absolutePath(locations.cliRoot, "Pasta do MyTools");
     const flowFile = absolutePath(locations.flowFile, "Arquivo do fluxo");
+    const toolPath = locations.toolPaths?.[next.tool]
+      ? absolutePath(locations.toolPaths[next.tool], "Pasta de " + next.tool)
+      : join(toolsRoot, next.tool);
     const lines = [
       "Use " + next.tool + " para " + ACTION_LABELS[next.action] + " no projeto " + flow.project.name + ".",
-      "Ferramenta local " + (locations.toolPaths?.[next.tool]
-        ? absolutePath(locations.toolPaths[next.tool], "Pasta de " + next.tool)
-        : join(toolsRoot, next.tool)) + ". Leia o README e as instruções desse repositório. Se a implementação estiver ausente, registre a pendência.",
+      "Ferramenta local " + toolPath + ". Leia o README e as instruções desse repositório. Se a implementação estiver ausente, registre a pendência.",
       "Fluxo " + flowFile + ". Projeto " + flow.project.id + ".",
       "Pasta do projeto " + projectRoot + ".",
       "Arquivo principal " + join(projectRoot, flow.request.scope) + ".",
@@ -487,6 +535,21 @@
     if (next.status === "blocked") lines.push("Pendência registrada " + next.reason + ".");
     const resultFile = join(projectRoot, "mytools-result-" + next.id + ".json");
     const quote = (value) => "'" + value.replace(/'/g, "''") + "'";
+    if (next.id === "planning" && next.action === "organize" && handoffPath) {
+      const cli = "node " + quote(join(toolPath, "bin/ghpo.js"));
+      const plan = quote(join(projectRoot, "draftus-plano.json"));
+      const applied = quote(join(projectRoot, "draftus-resultado.json"));
+      lines.push("Confirme o repositório, o tipo do owner e a conta GitHub. Substitua os campos entre < > nos comandos.");
+      lines.push(cli + " handoff-preview " + quote(join(projectRoot, handoffPath)) + " --out " + plan +
+        " --repo <OWNER/REPO> --owner-type <user-ou-organization> --project-root " + quote(projectRoot));
+      lines.push(cli + " organize " + plan + " --account <CONTA>");
+      lines.push("Confira a prévia. Somente após autorização específica para o alvo, aplique e registre o resultado.");
+      lines.push(cli + " organize " + plan + " --account <CONTA> --yes --work-result " + applied +
+        " --stage-result " + quote(resultFile) + " --project-root " + quote(projectRoot));
+      lines.push("Use caminhos novos se as saídas já existirem. Confira as pendências do Draftus antes de registrar.");
+      lines.push("node " + quote(join(cliRoot, "fluxo-cli.cjs")) + " record " + quote(flowFile) + " " + quote(resultFile));
+      return lines.join("\n");
+    }
     const example = {
       stage: next.id,
       outputs: next.outputs.map((kind) => ({ kind, path: "caminho/arquivo" })),
@@ -499,5 +562,5 @@
     return lines.join("\n");
   }
 
-  return { STAGES, ACTIONS, ACTION_LABELS, OPTIONAL, createFlow, validateFlow, validateHandoff, validateWorkPlan, nextStage, recordStage, refreshDocs, blockStage, resetStage, buildInstruction, relativePath, absolutePath, validateToolConfig };
+  return { STAGES, ACTIONS, ACTION_LABELS, OPTIONAL, createFlow, validateFlow, validateHandoff, validateWorkPlan, validateWorkResult, nextStage, recordStage, refreshDocs, blockStage, resetStage, buildInstruction, relativePath, absolutePath, validateToolConfig };
 });

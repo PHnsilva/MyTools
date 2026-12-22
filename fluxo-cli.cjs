@@ -57,6 +57,14 @@ function verifyFiles(flow, root) {
     .map((file) => fileInProject(root, file));
   for (const stage of flow.stages) {
     if (stage.status !== "completed") continue;
+    const workResults = stage.outputs.filter((output) => output.kind === "work-result");
+    if (workResults.length) {
+      const plans = stage.outputs.filter((output) => output.kind === "work-plan");
+      if (workResults.length !== 1 || plans.length !== 1) throw new Error("Registre um plano e um resultado aplicado do Draftus.");
+      const plan = readJson(fileInProject(root, plans[0].path));
+      const hash = createHash("sha256").update(JSON.stringify(plan)).digest("hex");
+      flowCore.validateWorkResult(readJson(fileInProject(root, workResults[0].path)), plan, plans[0].path, hash);
+    }
     const currentFiles = stage.outputs.filter((output) => output.kind !== "review")
       .map((output) => fileInProject(root, output.path));
     for (const output of stage.outputs) {

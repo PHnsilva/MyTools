@@ -1,6 +1,6 @@
 # Catálogo das ferramentas
 
-Consulte este guia antes de instalar. A conferência de 19/12/2026 considerou as branches padrão e os PRs indicados. Os quatro repositórios estavam públicos. A instalação segue a branch padrão e preserva as pastas locais modificadas.
+Consulte este guia antes de instalar. A conferência de 21/12/2026 considerou as branches padrão e os PRs indicados. Os quatro repositórios estavam públicos. A instalação segue a branch padrão e preserva as pastas locais modificadas.
 
 | Ferramenta | Finalidade | Estado verificado em `main` |
 | --- | --- | --- |
@@ -19,6 +19,22 @@ No Windows, instale Git, Node.js 24 ou superior e npm. Na pasta do MyTools, exec
 ~~~
 
 O instalador clona os repositórios em `tools/`. Para Nodiagramn, prepara as dependências publicadas com `npm ci --ignore-scripts`. Os demais repositórios ainda não publicam comandos de instalação executáveis em `main`. PRs em desenvolvimento não são instalados automaticamente.
+
+## Versões do fluxo principal
+
+O fluxo local verificado usa revisões de desenvolvimento de
+[Dodocx](https://github.com/PHnsilva/Dodocx),
+[Nodiagramn](https://github.com/PHnsilva/Nodiagramn) e
+[Draftus](https://github.com/PHnsilva/Draftus). Em `main`, o Dodocx e o
+Draftus ainda apresentam apenas a documentação inicial. O Nodiagramn publica
+a CLI de diagramas, mas a adaptação à passagem MyTools está na revisão local
+de desenvolvimento. O instalador padrão não obtém essas adaptações.
+
+Para conferir o fluxo antes da integração das revisões, use cópias locais
+das branches indicadas no [registro de validação](validacao-fluxo.md) e
+configure os caminhos em `mytools.local.json` conforme o
+[guia do fluxo](fluxo.md). As revisões locais ainda podem não estar disponíveis
+no GitHub. Os links acima apontam para os repositórios oficiais.
 
 ## Uso independente
 
