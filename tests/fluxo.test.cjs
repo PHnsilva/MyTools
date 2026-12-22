@@ -6,6 +6,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
+const { createHash } = require("node:crypto");
 const core = require("../fluxo-core.js");
 
 const root = path.resolve(__dirname, "..");
@@ -94,6 +95,20 @@ test("passagem valida referências, IDs e dependências", () => {
   }
 });
 
+test("plano aceita configuração e envelope Draftus e confere referências", () => {
+  const config = { version: 1, issues: [
+    { key: "base", title: "Base", dependsOn: [] },
+    { key: "parte", title: "Parte", dependsOn: ["base"] }
+  ] };
+  const plan = { version: 1, kind: "draftus-work-plan", project, revision: "1", config };
+  assert.equal(core.validateWorkPlan(config, project), config);
+  assert.equal(core.validateWorkPlan(plan, project), plan);
+  assert.throws(() => core.validateWorkPlan(plan, { id: "outro" }), /projeto/);
+  assert.throws(() => core.validateWorkPlan({ items: [] }, project));
+  assert.throws(() => core.validateWorkPlan({ ...config, issues: [config.issues[0], config.issues[0]] }, project), /repetida/);
+  assert.throws(() => core.validateWorkPlan({ ...config, issues: [{ key: "parte", title: "Parte", dependsOn: ["ausente"] }] }, project), /inexistente/);
+});
+
 test("instruções usam apenas a etapa e referências pertinentes", () => {
   const flow = core.createFlow(project, { scope: "docs/modelo.json", inputFiles: ["docs/contexto.md"] }, {
     mode: "single", entry: "diagrams", action: "review"
@@ -160,7 +175,7 @@ test("CLI percorre as quatro etapas e detecta saídas alteradas", () => withProj
   write("docs/modelo.png", Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0]));
   write("resultado.json", result("diagrams", { "diagram-source": "docs/modelo.json", "diagram-image": "docs/modelo.png", "diagram-trace": "docs/modelo.trace.json" }));
   ok("record", flow, path.join(temporary, "resultado.json"));
-  write("docs/plano.json", { items: [] });
+  write("docs/plano.json", { version: 1, issues: [{ key: "RF-01", title: "Item de teste" }] });
   write("resultado.json", result("planning", { "work-plan": "docs/plano.json" }));
   ok("record", flow, path.join(temporary, "resultado.json"));
   write("docs/prototipo.html", "<p>Modelo de teste</p>");
@@ -198,4 +213,82 @@ test("CLI aceita revisão isolada e rejeita arquivos ausentes ou inválidos", ()
   write("resultado.json", result("diagrams", { review: "docs/revisao.md" }));
   ok("record", partial, path.join(temporary, "resultado.json"));
   assert.match(ok("next", partial), /Prototypa para revisar/);
+}));
+
+test("retorno aplicado pelo Dodocx atualiza documentos sem reabrir etapas posteriores", () => withProject(({ temporary, write, flow, ok, fail }) => {
+  const sha = (value) => createHash("sha256").update(value).digest("hex");
+  const before = "# Documento inicial\n";
+  const after = "# Documento atualizado\n";
+  ok("init", flow, "agenda", "Agenda", "docs/escopo.md", "--document", "Especificação", "--stages", "docs,diagrams,planning");
+  write("docs/spec.md", before);
+  write("docs/spec.pdf", "PDF anterior");
+  write("docs/passagem.json", example);
+  write("resultado.json", { stage: "docs", outputs: [
+    { kind: "documentation", path: "docs/spec.md" }, { kind: "documentation", path: "docs/spec.pdf" },
+    { kind: "handoff", path: "docs/passagem.json" }
+  ], validation: "Documentos conferidos." });
+  ok("record", flow, path.join(temporary, "resultado.json"));
+  write("docs/modelo.json", { version: 1 });
+  write("docs/modelo.png", Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0]));
+  write("resultado.json", result("diagrams", { "diagram-source": "docs/modelo.json", "diagram-image": "docs/modelo.png" }));
+  ok("record", flow, path.join(temporary, "resultado.json"));
+  const original = fs.readFileSync(flow, "utf8");
+  const receipt = { version: 1, projectId: "agenda", applied: true, conflicts: [], changes: [
+    { path: "docs/spec.md", beforeSha256: sha(before), afterSha256: sha(after) },
+    { path: "docs/spec.pdf", beforeSha256: sha("PDF anterior"), afterSha256: sha("PDF atualizado") }
+  ] };
+  write("docs/spec.md", after);
+  write("docs/spec.pdf", "PDF atualizado");
+  write("recibo.json", receipt);
+  assert.match(fail("check", flow), /mudou/);
+  for (const change of [
+    (r) => { r.projectId = "outro"; },
+    (r) => { r.applied = false; },
+    (r) => { r.conflicts = [{ path: "docs/spec.md" }]; },
+    (r) => { r.changes[0].beforeSha256 = sha("outra versão"); },
+    (r) => { r.changes[0].afterSha256 = sha("versão ausente"); },
+    (r) => { r.changes.push(r.changes[0]); },
+    (r) => { r.changes[0].path = "docs/modelo.json"; },
+    (r) => { r.changes[0].path = "../fora.md"; }
+  ]) {
+    const invalid = copy(receipt);
+    change(invalid);
+    write("invalido.json", invalid);
+    fail("refresh-docs", flow, "invalido.json");
+    assert.equal(fs.readFileSync(flow, "utf8"), original);
+  }
+  write("docs/modelo.json", { version: 2 });
+  assert.match(fail("refresh-docs", flow, "recibo.json"), /mudou/);
+  assert.equal(fs.readFileSync(flow, "utf8"), original);
+  write("docs/modelo.json", { version: 1 });
+  ok("refresh-docs", flow, "recibo.json");
+  ok("check", flow);
+  assert.match(ok("next", flow), /Draftus/);
+  const updated = JSON.parse(fs.readFileSync(flow, "utf8"));
+  assert.equal(updated.stages[0].fingerprints["docs/spec.md"], sha(after));
+  assert.equal(updated.stages[1].status, "completed");
+  assert.equal(updated.events.at(-1).action, "docs-synchronized");
+  ok("refresh-docs", flow, "recibo.json");
+  assert.equal(JSON.parse(fs.readFileSync(flow, "utf8")).events.length, updated.events.length);
+}));
+
+test("retorno aceita apenas acompanhamentos de Markdown registrado", () => withProject(({ temporary, write, flow, ok, fail }) => {
+  const sha = (value) => createHash("sha256").update(value).digest("hex");
+  ok("init", flow, "agenda", "Agenda", "docs/escopo.md", "--document", "Especificação", "--mode", "single", "--entry", "docs");
+  write("docs/spec.md", "antes");
+  write("resultado.json", result("docs", { documentation: "docs/spec.md" }));
+  ok("record", flow, path.join(temporary, "resultado.json"));
+  write("docs/spec.md", "depois");
+  write("docs/spec.pdf", "PDF novo");
+  write("recibo.json", { version: 1, projectId: "agenda", applied: true, conflicts: [], changes: [
+    { path: "docs/spec.md", beforeSha256: sha("antes"), afterSha256: sha("depois") },
+    { path: "docs/spec.pdf", beforeSha256: sha("PDF antigo"), afterSha256: sha("PDF novo") }
+  ] });
+  ok("refresh-docs", flow, "recibo.json");
+  ok("check", flow);
+  write("docs/outro.pdf", "outro");
+  write("invalido.json", { version: 1, projectId: "agenda", applied: true, conflicts: [], changes: [
+    { path: "docs/outro.pdf", beforeSha256: sha("antigo"), afterSha256: sha("outro") }
+  ] });
+  assert.match(fail("refresh-docs", flow, "invalido.json"), /fora da documentação/);
 }));

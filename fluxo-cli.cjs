@@ -16,6 +16,7 @@ const usage = [
   "    [--input <arquivo relativo>] [...] [--handoff <arquivo relativo>]",
   "  node fluxo-cli.cjs status|check|next <fluxo.json>",
   "  node fluxo-cli.cjs record <fluxo.json> <resultado.json>",
+  "  node fluxo-cli.cjs refresh-docs <fluxo.json> <recibo-relativo.json>",
   "  node fluxo-cli.cjs block <fluxo.json> <etapa> <motivo>",
   "  node fluxo-cli.cjs reset <fluxo.json> <etapa> <motivo>"
 ].join("\n");
@@ -68,7 +69,8 @@ function verifyFiles(flow, root) {
         throw new Error("A saída mudou desde o registro " + key + ". Reabra a etapa " + stage.id + " antes de continuar.");
       }
       if (output.kind === "handoff") flowCore.validateHandoff(readJson(file), flow.project);
-      if (["diagram-source", "diagram-trace", "work-plan"].includes(output.kind)) {
+      if (output.kind === "work-plan") flowCore.validateWorkPlan(readJson(file), flow.project);
+      if (["diagram-source", "diagram-trace"].includes(output.kind)) {
         const value = readJson(file);
         if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("A saída deve ser um objeto JSON " + output.path + ".");
       }
@@ -137,7 +139,7 @@ function main(args) {
     console.log("Fluxo criado em " + file + ".");
     return;
   }
-  if (!["status", "check", "next", "record", "block", "reset"].includes(command)) throw new Error(usage);
+  if (!["status", "check", "next", "record", "refresh-docs", "block", "reset"].includes(command)) throw new Error(usage);
   const original = fs.readFileSync(file, "utf8");
   const flow = flowCore.validateFlow(parseJson(original));
   if (["status", "check", "next"].includes(command) && rest.length) throw new Error(usage);
@@ -169,6 +171,18 @@ function main(args) {
     ]));
     stage.verification = "files-checked";
     updated.events.at(-1).verification = "files-checked";
+    verifyFiles(updated, root);
+  } else if (command === "refresh-docs") {
+    if (rest.length !== 1) throw new Error(usage);
+    const receiptPath = flowCore.relativePath(rest[0], "Recibo");
+    const receiptFile = fileInProject(root, receiptPath);
+    const receipt = readJson(receiptFile);
+    updated = flowCore.refreshDocs(flow, receipt, receiptPath, fingerprint(receiptFile));
+    for (const change of receipt.changes) {
+      if (fingerprint(fileInProject(root, change.path)) !== change.afterSha256) {
+        throw new Error("O arquivo não corresponde à versão aplicada no recibo " + change.path + ".");
+      }
+    }
     verifyFiles(updated, root);
   } else {
     if (rest.length !== 2) throw new Error(usage);

@@ -90,6 +90,30 @@ node "$mytools\fluxo-cli.cjs" reset $fluxo docs 'Escopo atualizado'
 
 Use o ID da etapa correspondente à rota. Reabrir uma etapa também reabre as posteriores. Os arquivos produzidos permanecem no projeto e o histórico registra os resultados anteriores.
 
+## Registrar o retorno à documentação
+
+Depois de aprovar e aplicar a sincronização do Dodocx, salve a resposta JSON de
+`sync --apply --json` na pasta do projeto, por exemplo em
+`dodocx-sync.json`. Registre o recibo antes de consultar a próxima etapa.
+
+~~~powershell
+node "$mytools\fluxo-cli.cjs" refresh-docs $fluxo 'dodocx-sync.json'
+node "$mytools\fluxo-cli.cjs" check $fluxo
+~~~
+
+A CLI exige uma etapa de criação de documentos registrada pela própria CLI,
+um recibo aplicado sem conflitos e do mesmo projeto. Confere os hashes
+anteriores dos documentos registrados e os hashes atuais de todos os arquivos
+alterados. A atualização mantém as etapas posteriores e registra o recibo e as
+alterações no histórico. Arquivos acompanhantes não registrados são aceitos
+somente quando correspondem a um Markdown registrado e alterado no mesmo
+recibo. Seus hashes anteriores são declarados pelo Dodocx.
+
+O recibo é um arquivo local e não comprova sua origem. Confira que ele veio
+da operação aprovada. Alterações fora do recibo continuam exigindo revisão e,
+quando necessário, reabertura da etapa. Se houver conflito ou divergência, a
+CLI preserva o arquivo de fluxo.
+
 ## Verificação e limites
 
 - A CLI confere arquivos existentes e não vazios dentro da pasta do projeto. Também verifica a estrutura da passagem, JSON de planos e fontes de diagramas, assinatura PNG e hashes de saídas registradas pela CLI.

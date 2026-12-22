@@ -246,6 +246,64 @@
     updated.events.push({ at: now(), action: "completed", stage: next.id, verification: "declared" });
     return validateFlow(updated);
   }
+  function refreshDocs(flow, receipt, receiptPath, receiptSha256) {
+    validateFlow(flow);
+    const stage = flow.stages.find((item) => item.id === "docs");
+    if (!stage || stage.status !== "completed" || stage.verification !== "files-checked" ||
+        stageAction(flow.route, "docs") !== "create") {
+      fail("A atualização exige uma etapa de criação de documentos conferida pela CLI.");
+    }
+    object(receipt, "Recibo do Dodocx");
+    if (receipt.version !== 1 || receipt.projectId !== flow.project.id || receipt.applied !== true ||
+        !Array.isArray(receipt.conflicts) || receipt.conflicts.length) {
+      fail("O recibo deve indicar uma atualização aplicada sem conflitos ao mesmo projeto.");
+    }
+    const hash = (value) => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+    if (!hash(receiptSha256)) fail("Hash do recibo inválido.");
+    const name = relativePath(receiptPath, "Recibo");
+    const changes = array(receipt.changes, "Alterações");
+    const seen = new Set();
+    const documents = new Map(stage.outputs.filter((output) => output.kind === "documentation")
+      .map((output) => [relativePath(output.path).toLowerCase(), relativePath(output.path)]));
+    const otherPaths = new Set(flow.stages.filter((item) => item.id !== "docs")
+      .flatMap((item) => item.outputs.map((output) => relativePath(output.path).toLowerCase())));
+    const normalized = changes.map((change) => {
+      object(change, "Alteração");
+      const path = relativePath(change.path, "Arquivo atualizado");
+      const key = path.toLowerCase();
+      if (seen.has(key) || key === name.toLowerCase() || otherPaths.has(key)) fail("Caminho repetido ou pertencente a outra etapa " + path + ".");
+      seen.add(key);
+      if (!hash(change.beforeSha256) || !hash(change.afterSha256) || change.beforeSha256 === change.afterSha256) {
+        fail("Hashes de alteração inválidos " + path + ".");
+      }
+      return { path, beforeSha256: change.beforeSha256, afterSha256: change.afterSha256 };
+    });
+    if (flow.events.some((event) => event.action === "docs-synchronized" && event.receiptSha256 === receiptSha256)) {
+      return copy(flow);
+    }
+    const changed = new Set(normalized.map((change) => change.path.toLowerCase()));
+    for (const change of normalized) {
+      const key = change.path.toLowerCase();
+      const tracked = documents.get(key);
+      if (tracked) {
+        if (stage.fingerprints[tracked] !== change.beforeSha256) fail("A versão anterior não corresponde ao registro " + change.path + ".");
+      } else {
+        const markdown = key.replace(/\.(pdf|docx|html|txt)$/i, ".md");
+        if (markdown === key || !documents.has(markdown) || !changed.has(markdown)) {
+          fail("O recibo contém um arquivo fora da documentação registrada " + change.path + ".");
+        }
+      }
+    }
+    if (!normalized.length) return copy(flow);
+    const updated = copy(flow);
+    const target = updated.stages.find((item) => item.id === "docs");
+    for (const change of normalized) {
+      const tracked = documents.get(change.path.toLowerCase());
+      if (tracked) target.fingerprints[tracked] = change.afterSha256;
+    }
+    updated.events.push({ at: now(), action: "docs-synchronized", receipt: name, receiptSha256, changes: normalized });
+    return validateFlow(updated);
+  }
   function blockStage(flow, id, reason) {
     const next = nextStage(flow);
     if (!next || next.id !== id) fail("Registre uma pendência somente na próxima etapa.");
@@ -268,6 +326,33 @@
     return validateFlow(updated);
   }
 
+  function validateWorkPlan(plan, project) {
+    object(plan, "Plano de trabalho");
+    if (plan.kind !== undefined) {
+      if (plan.kind !== "draftus-work-plan" || plan.version !== 1) fail("Formato de plano Draftus não suportado.");
+      object(plan.project, "Projeto do plano");
+      identifier(plan.project.id, "ID do projeto do plano");
+      if (project && plan.project.id !== project.id) fail("O projeto do plano não corresponde ao fluxo.");
+      text(plan.revision, "Revisão do plano");
+    }
+    const config = plan.kind === "draftus-work-plan" ? object(plan.config, "Configuração do plano") : plan;
+    if (config.version !== 1) fail("Versão do plano de trabalho não suportada.");
+    const keys = new Set();
+    const issues = array(config.issues, "Issues do plano");
+    for (const issue of issues) {
+      object(issue, "Issue do plano");
+      const key = identifier(issue.key, "Chave da issue");
+      if (keys.has(key)) fail("Chave de issue repetida " + key + ".");
+      keys.add(key);
+      text(issue.title, "Título da issue");
+    }
+    for (const issue of issues) {
+      for (const dependency of strings(issue.dependsOn || [], "Dependências da issue")) {
+        if (!keys.has(dependency)) fail("Dependência de issue inexistente " + dependency + ".");
+      }
+    }
+    return plan;
+  }
   function validateHandoff(handoff, project) {
     object(handoff, "Arquivo de passagem");
     if (handoff.version !== 1) fail("Versão do arquivo de passagem não suportada.");
@@ -403,5 +488,5 @@
     return lines.join("\n");
   }
 
-  return { STAGES, ACTIONS, ACTION_LABELS, OPTIONAL, createFlow, validateFlow, validateHandoff, nextStage, recordStage, blockStage, resetStage, buildInstruction, relativePath, absolutePath, validateToolConfig };
+  return { STAGES, ACTIONS, ACTION_LABELS, OPTIONAL, createFlow, validateFlow, validateHandoff, validateWorkPlan, nextStage, recordStage, refreshDocs, blockStage, resetStage, buildInstruction, relativePath, absolutePath, validateToolConfig };
 });
