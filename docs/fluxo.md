@@ -1,5 +1,7 @@
 # Uso do fluxo local
 
+Para executar a sequência principal pelas CLIs instaladas, consulte [Execução local](execucao-local.md). A escrita no GitHub exige a aprovação explícita do plano.
+
 Consulte a [validação conjunta](validacao-fluxo.md) para conhecer as revisões, os resultados e os limites da execução com dados sintéticos.
 
 Abra [a interface do fluxo](../fluxo.html) pelo MyTools ou use a CLI com Node.js 24 ou superior. O fluxo organiza referências e instruções para o Codex. A execução das ferramentas continua seguindo a documentação de cada repositório.

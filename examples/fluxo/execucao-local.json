@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "docs": {
+    "input": "entradas/dodocx.json",
+    "out": "docs/projeto"
+  },
+  "diagrams": {
+    "type": "activity",
+    "case": "UC-01",
+    "source": "docs/diagramas/atividade.json",
+    "result": "resultado-diagramas.json"
+  },
+  "planning": {
+    "repo": "exemplo/agenda",
+    "ownerType": "user",
+    "plan": "docs/planejamento/plano.json",
+    "review": "docs/planejamento/revisao.json",
+    "preview": "resultado-planejamento-previa.json",
+    "result": "docs/planejamento/resultado.json",
+    "stageResult": "resultado-planejamento.json",
+    "journal": ".local/draftus-journal.json"
+  },
+  "sync": {
+    "manifest": "entradas/sincronizacao.json",
+    "receipt": "dodocx-sync.json",
+    "include": []
+  }
+}
