@@ -18,7 +18,9 @@ const usage = [
   "  node fluxo-cli.cjs record <fluxo.json> <resultado.json>",
   "  node fluxo-cli.cjs refresh-docs <fluxo.json> <recibo-relativo.json> [--include <documento.md> ...]",
   "  node fluxo-cli.cjs block <fluxo.json> <etapa> <motivo>",
-  "  node fluxo-cli.cjs reset <fluxo.json> <etapa> <motivo>"
+  "  node fluxo-cli.cjs reset <fluxo.json> <etapa> <motivo>",
+  "  node fluxo-cli.cjs run-local <fluxo.json> --config <arquivo-relativo> [--tools <config-absoluta>]",
+  "    [--apply-github --account LOGIN --approve-plan-sha256 HASH] [--sync-docs]"
 ].join("\n");
 
 function readJson(file) {
@@ -137,6 +139,23 @@ function main(args) {
   if (!command || ["help", "--help", "-h"].includes(command)) { console.log(usage); return; }
   if (!filename) throw new Error(usage);
   const file = path.resolve(filename), root = path.dirname(file);
+  if (command === "run-local") {
+    const options = { flowFile: file, toolsFile: path.join(__dirname, "mytools.local.json") };
+    const seen = new Set();
+    for (let i = 0; i < rest.length; i++) {
+      const key = rest[i];
+      if (seen.has(key)) throw new Error("Opção repetida " + key + ".");
+      seen.add(key);
+      if (key === "--apply-github") { options.apply = true; continue; }
+      if (key === "--sync-docs") { options.syncDocs = true; continue; }
+      const names = { "--config": "configFile", "--tools": "toolsFile", "--account": "account", "--approve-plan-sha256": "approvedHash" };
+      if (!Object.hasOwn(names, key) || !rest[i + 1] || rest[i + 1].startsWith("--")) throw new Error(usage);
+      options[names[key]] = rest[++i];
+    }
+    if (!options.configFile || (!options.apply && (options.account || options.approvedHash))) throw new Error(usage);
+    console.log(JSON.stringify(require("./execucao-local.cjs").runLocal(options)));
+    return;
+  }
   if (command === "init") {
     const [id, name, scope, ...options] = rest;
     if (!id || !name || !scope) throw new Error(usage);

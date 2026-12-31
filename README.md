@@ -1,5 +1,7 @@
 # MyTools
 
+Para executar a sequência local de documentação, diagramas e planejamento, consulte [Execução local](docs/execucao-local.md). A escrita no GitHub exige aprovação explícita do plano.
+
 Central local para instalar, escolher e coordenar ferramentas no Codex. A marca usa o mascote Sloth.
 
 > **Licença** — [Licença Proprietária de Consulta (LPC) 1.0](LICENSE). Quer usar, adaptar ou integrar esta ferramenta? Envie uma breve descrição para [PHnsilva1@gmail.com](mailto:PHnsilva1@gmail.com) e aguarde autorização expressa por escrito antes de começar. Consulte o arquivo [LICENSE](LICENSE) para os termos completos.
@@ -27,7 +29,7 @@ Para Nodiagramn, quando `package.json` estiver disponível e Node.js 24 ou super
 
 Na interface, selecione uma ferramenta e copie a instrução para o Codex. Para coordenar etapas, abra **Fluxo de projeto**. A sequência completa segue Dodocx, Nodiagramn, Draftus e Prototypa. É possível selecionar parte da sequência ou usar uma ferramenta sozinha para criar, modelar, organizar ou revisar arquivos existentes.
 
-O seletor e o fluxo não executam as ferramentas nem chamam APIs. A CLI local registra e confere arquivos. Consulte o [guia do fluxo](docs/fluxo.md) e o [contrato de passagem](docs/contrato-fluxo.md). Depois de clonar as ferramentas, a interface funciona sem conexão.
+O seletor oferece instruções para o Codex. A CLI registra e confere arquivos e pode executar a sequência local de três ferramentas com `run-local`. A organização no GitHub exige conexão e aprovação do plano. Consulte o [guia do fluxo](docs/fluxo.md) e o [contrato de passagem](docs/contrato-fluxo.md).
 
 Para usar cópias de trabalho específicas, configure as pastas locais pelo fluxo. A CLI lê `mytools.local.json` e as interfaces aceitam o arquivo pela opção de carregamento. Os detalhes estão no guia do fluxo.
 
@@ -44,5 +46,5 @@ O MyTools não hospeda serviços, executa modelos nem chama APIs pagas. A instal
 ## Validação
 
 ~~~powershell
-node --test .\tests\fluxo.test.cjs
+node --test .\tests\fluxo.test.cjs .\tests\execucao-local.test.cjs
 ~~~

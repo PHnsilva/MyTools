@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "projectId": "agenda",
+  "targets": {
+    "diagrams": ["docs/projeto/README.md", "docs/projeto/arquitetura.md"],
+    "planning": ["docs/projeto/README.md", "docs/projeto/planejamento.md"]
+  },
+  "results": [
+    {
+      "id": "DG-01",
+      "kind": "diagrams",
+      "title": "Diagrama",
+      "revision": "r1",
+      "approval": "approved",
+      "result": "resultado-diagramas.json"
+    },
+    {
+      "id": "PL-01",
+      "kind": "planning",
+      "title": "Planejamento",
+      "revision": "r1",
+      "approval": "approved",
+      "result": "resultado-planejamento.json"
+    }
+  ]
+}
